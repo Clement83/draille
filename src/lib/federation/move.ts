@@ -12,6 +12,7 @@ import { privateHost } from './join-link';
 import { isDomainBlocked } from './moderation';
 import { upsertRemoteActor } from './remote-actors';
 import { grantCoorganizer } from './coorganizer';
+import { emitOutingChange } from '@/lib/outings/federation-hook';
 
 /**
  * Account merge, step 2 (#1968, epic #1887, docs/account-merge.md §2–§3.1): from the OLD account, name the main account and move.
@@ -136,7 +137,9 @@ export async function confirmMove(db: Db, userId: string, code: unknown, deps: M
     actorUrl: c.actorUrl, handle: found?.handle ?? addr?.handle ?? 'unknown', displayName: found?.displayName,
     inboxUrl: found?.inboxUrl ?? `${c.actorUrl}/inbox`, sharedInboxUrl: found?.sharedInboxUrl,
   });
-  grantCoorganizer(db, userId, main.id, now);
+  // The co-organiser's server only learns of an outing from its Event copy, and the old account is now read-only: send it now (#2021).
+  // Background and logged on failure (emitOutingChange), a delivery problem never breaks the move.
+  for (const id of grantCoorganizer(db, userId, main.id, now)) emitOutingChange(db, id, 'Update');
   return { ok: true, address: c.address };
 }
 

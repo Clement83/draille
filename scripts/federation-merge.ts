@@ -388,14 +388,8 @@ async function main() {
   ok('import on B: tracks (visibility kept), past outing with its ride and Alice\'s photo');
 
   // ── 6. Co-organisation of the upcoming outing from B ──
-  // The co-organiser should receive its Event copy at the move; today only a later publication sends it (#2021).
+  // The co-organiser receives its Event copy at the move itself (#2021).
   const coorgRow = () => rawB.prepare('select id from remote_outing where object_url like ? and coorg_user_id = ?').get(`%/ap/outings/${upcoming.id}`, miaB.id) as { id: string } | undefined;
-  gap(coorgRow(), '#2021', 'co-organised outing sent to the main account at the move');
-  if (!coorgRow()) {
-    // Workaround until #2021: publish it again from A (in-process, A's database and keys).
-    const { publishOuting } = await import('../src/lib/federation/outings');
-    await publishOuting(dbA, upcoming.id, 'Update');
-  }
   const remote = await poll('co-organised outing not on B', coorgRow);
   const title = 'Sortie renommée depuis B';
   const ed = await miaB.call('PATCH', `/api/remote-outings/${remote.id}`, { title });

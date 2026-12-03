@@ -8,6 +8,9 @@ import { eventData, outingObjectUrl } from '@/lib/federation/outings';
 import { newInviteToken, hashToken } from '@/lib/outings/tokens';
 import { getInvitationByToken } from '@/lib/outings/service';
 
+const publishOuting = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock('@/lib/federation/outings', async (orig) => ({ ...(await orig<typeof import('@/lib/federation/outings')>()), publishOuting }));
+
 // Remote co-organiser (#1972): set by the move, signed Update/Delete/Invite accepted only from it.
 let db: Db;
 let mails: string[];
@@ -52,6 +55,15 @@ describe('co-organiser after a move', () => {
     expect(rows.map((r) => r.outingId)).toEqual(['up']);
     const actor = db.select().from(remoteActor).where(eq(remoteActor.actorUrl, MAIN)).get()!;
     expect(isCoorganizer(db, 'up', actor.id)).toBe(true);
+  });
+
+  it('sends the Event to the co-organiser at the move, for each granted outing (#2021)', async () => {
+    addOuting('up', FUTURE);
+    addOuting('past', new Date(Date.now() - 3 * 86_400_000));
+    publishOuting.mockClear();
+    await move();
+    await vi.waitFor(() => expect(publishOuting).toHaveBeenCalledTimes(1));
+    expect(publishOuting).toHaveBeenCalledWith(db, 'up', 'Update');
   });
 
   it('keeps old invitation links working', async () => {

@@ -19,12 +19,12 @@ export type CoorgResult = { ok: true } | { ok: false; reason: 'federation' | 'no
 
 const GRACE_MS = 6 * 3600_000;
 
-/** Gives `actorId` the co-organisation of every upcoming, planned outing owned by `userId`. Returns the count. */
-export function grantCoorganizer(db: Db, userId: string, actorId: string, now = new Date()): number {
+/** Gives `actorId` the co-organisation of every upcoming, planned outing owned by `userId`. Returns their ids. */
+export function grantCoorganizer(db: Db, userId: string, actorId: string, now = new Date()): string[] {
   const rows = db.select({ id: outing.id }).from(outing)
     .where(and(eq(outing.ownerId, userId), eq(outing.status, 'planned'), gt(outing.startsAt, new Date(now.getTime() - GRACE_MS)))).all();
   for (const r of rows) db.insert(outingCoorganizer).values({ outingId: r.id, remoteActorId: actorId, createdAt: now }).onConflictDoNothing().run();
-  return rows.length;
+  return rows.map((r) => r.id);
 }
 
 export const isCoorganizer = (db: Db, outingId: string, actorId: string) =>
