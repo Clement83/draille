@@ -156,7 +156,13 @@ export function buildFederation(opts: { dbFile?: string; origin?: string; allowP
     const actorUrl = await cacheActor(ctx, a);
     if (!actorUrl) return;
     await guard(a instanceof Create ? 'Create' : 'Update', async () => {
-      const obj = await a.getObject(ctx);
+      // Edit of an outing of THIS instance by a remote co-organiser (#2022): the embedded Event is cross-origin (its id is
+      // on this server, the actor is elsewhere), so Fedify would refetch it unsigned (404 / unchanged copy). Trust the
+      // embedded copy; `onCoorganizerUpdate` checks the signer and applies only the allowed fields.
+      const local = a instanceof Update && localOutingId(a.objectId?.href);
+      const obj = local
+        ? await a.getObject({ documentLoader: ctx.documentLoader, contextLoader: ctx.contextLoader, crossOrigin: 'trust' })
+        : await a.getObject(ctx);
       // Ridden track of a participant from another server (#1775): `Create` = new, `Update` = replaces it.
       if (isRideDocument(obj)) {
         const ride = parseRideDocument(obj);

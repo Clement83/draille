@@ -395,9 +395,9 @@ async function main() {
   const ed = await miaB.call('PATCH', `/api/remote-outings/${remote.id}`, { title });
   gap(ed.status === 200, '#2018', `co-organiser edit through the web route (got ${ed.status})`);
   if (ed.status !== 200) await run(['npx', 'tsx', 'scripts/federation-merge.ts', 'as-b', 'coorg-edit', miaB.id, remote.id, title], env(1)).catch(() => fail('co-organiser edit (in-process as B) refused'));
-  // A refetches the Event (cross-origin) instead of reading the signed copy, so the edit is lost (#2022).
-  await sleep(4000);
-  gap(rawA.prepare('select 1 from outing where id = ? and title = ?').get(upcoming.id, title), '#2022', 'co-organiser edit applied on the organiser\'s server');
+  // The embedded cross-origin Event is trusted (no unsigned refetch), so the edit lands (#2022).
+  await poll('co-organiser edit not applied on the organiser\'s server (#2022)', () => rawA.prepare('select 1 from outing where id = ? and title = ?').get(upcoming.id, title));
+  ok('co-organiser edit applied on the organiser\'s server');
 
   // ── 7. Offer to delete the old account, on both sides ──
   const { mainCleanupOffers, oldCleanupOffer } = await import('../src/lib/federation/cleanup');
