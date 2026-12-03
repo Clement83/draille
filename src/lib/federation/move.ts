@@ -1,7 +1,7 @@
 import { createHash, randomInt, timingSafeEqual } from 'node:crypto';
 import { and, eq, isNotNull, isNull, or } from 'drizzle-orm';
 import type { Db } from '@/db';
-import { accountMoveChallenge, friendship, remoteActor, user } from '@/db/schema';
+import { accountMoveChallenge, friendship, movedFriend, remoteActor, user } from '@/db/schema';
 import { remotePairKey } from '@/lib/friends';
 import { sendInBackground, sendMail, type Mailer } from '@/lib/mail';
 import { moveCodeMail } from '@/lib/mail-templates';
@@ -156,6 +156,8 @@ async function repointLocalFriends(db: Db, userId: string, target: { actorUrl: s
   for (const f of rows) {
     const friendId = f.requesterId === userId ? f.addresseeId : f.requesterId;
     if (!friendId) continue;
+    // Snapshot for the export's `friends` collection (#2020): the row below is deleted.
+    db.insert(movedFriend).values({ userId, friendUserId: friendId }).onConflictDoNothing().run();
     db.delete(friendship).where(eq(friendship.id, f.id)).run();
     const exists = db.select().from(friendship).where(eq(friendship.pairKey, remotePairKey(friendId, main.id))).get();
     if (exists) continue;

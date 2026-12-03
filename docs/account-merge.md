@@ -64,7 +64,7 @@ Each statement is published in an actor document served by the server that owns 
 
 - Sets `user.moved_to` (actor URL) and `user.moved_at`; the actor is served with `successor` (`movedTo`).
 - Sends `Move { actor: old, object: old, target: main, to: old's followers }` to the inbox of **every remote actor with a friendship row** (accepted, and pending requests either way). singletrack does not keep a separate Fediverse `followers` list (§10 of `docs/federation.md`): a Mastodon account that follows us is a friendship row, so it is covered. Shared inboxes deduplicate deliveries per server.
-- **Local friends of the old account** (same server) get no `Move`: the old server repoints them itself, i.e. each becomes a **remote** friend of the main account (`friendship.remote_actor_id` = main actor, a `Follow` sent to the main account). If they already are friends of the main account, nothing is created.
+- **Local friends of the old account** (same server) get no `Move`: the old server repoints them itself, i.e. each becomes a **remote** friend of the main account (`friendship.remote_actor_id` = main actor, a `Follow` sent to the main account). If they already are friends of the main account, nothing is created. Their friendship rows are deleted, so the old server first records them in `moved_friend` (migration `0051`, #2020); the export's `friends` collection lists that snapshot (as actor URLs on this server) so the main account can auto-accept their `Follow` (§3.3).
 - Cooldown: **30 days** between two moves of the same account (Mastodon's value), and one move at a time.
 
 ### 3.2 Any server holding friends of the old account (receiver)

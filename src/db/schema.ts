@@ -872,6 +872,21 @@ export const accountImportItem = sqliteTable(
 );
 
 /**
+ * Local friends of an account at the moment it moved (#2020): `repointLocalFriends` deletes their friendship rows, so the export's
+ * `friends` collection reads this snapshot to still list them (their `Follow` to the main account is then accepted automatically).
+ */
+export const movedFriend = sqliteTable(
+  'moved_friend',
+  {
+    id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
+    userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+    friendUserId: text('friend_user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull().$defaultFn(() => new Date()),
+  },
+  (t) => [uniqueIndex('moved_friend_user_friend_idx').on(t.userId, t.friendUserId)],
+);
+
+/**
  * Friends of the old account (#1975, epic #1887): remote actors read from the export's `friends` collection whose `Follow` the
  * main account accepts automatically. Exact actor URL only, single use, expires 90 days after it was recorded.
  */

@@ -95,6 +95,15 @@ describe('move of the old account', () => {
     expect(sent.filter((s) => s.msg.t === 'follow')).toHaveLength(1); // Bob only
   });
 
+  it('keeps repointed local friends in the export\'s friends collection (#2020)', async () => {
+    db.insert(friendship).values({ requesterId: 'u1', addresseeId: 'u2', pairKey: pairKey('u1', 'u2'), status: 'accepted' }).run();
+    await startMove(db, 'u1', 'alice@new.example', deps);
+    await confirmMove(db, 'u1', await codeOf(), deps);
+    const { exportPage } = await import('@/lib/federation/export');
+    const page = exportPage(db, { ok: true, userId: 'u1', handle: 'alice' } as never, 'friends');
+    expect(page.items).toMatchObject([{ kind: 'friend', actor: 'https://old.example/ap/users/bob', name: 'Bob' }]);
+  });
+
   it('cancels, keeps the 30-day cooldown, refuses a second move before it ends', async () => {
     await startMove(db, 'u1', 'alice@new.example', deps);
     await confirmMove(db, 'u1', await codeOf(), deps);

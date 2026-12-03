@@ -381,9 +381,10 @@ async function main() {
   if (!rawB.prepare('select 1 from outing_ride where outing_id = ?').get(hist[0].id)) fail('ridden track not imported');
   const ph = rawB.prepare("select p.id from outing_photo p join invitation i on i.id = p.invitation_id where p.outing_id = ? and i.name = 'Alice'").all(hist[0].id);
   if (ph.length !== 1) fail(`Alice's photo on B: ${ph.length}`);
-  // Alice's Follow (sent at the move) should be accepted by the import's `friends` collection (#1975): empty today (#2020).
+  // Alice's Follow (sent at the move) should be accepted by the import's `friends` collection (#1975, #2020).
   await sleep(2000);
-  gap(rawB.prepare("select 1 from friendship f join remote_actor r on r.id = f.remote_actor_id where r.handle = 'alice' and f.status = 'accepted'").get(), '#2020', 'old account\'s local friend auto-accepted on the main account');
+  if (!rawB.prepare("select 1 from friendship f join remote_actor r on r.id = f.remote_actor_id where r.handle = 'alice' and f.status = 'accepted'").get()) fail('old account\'s local friend not auto-accepted on the main account (#2020)');
+  ok('old account\'s local friend auto-accepted on the main account');
   ok('import on B: tracks (visibility kept), past outing with its ride and Alice\'s photo');
 
   // ── 6. Co-organisation of the upcoming outing from B ──

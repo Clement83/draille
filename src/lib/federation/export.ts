@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { and, asc, eq, gt, inArray, isNull, lte, ne, or, sql } from 'drizzle-orm';
 import type { Db } from '@/db';
 import {
-  friendship, invitation, outing, outingPhoto, outingRide, outingRideMoment, outingVideo, remoteActor, remoteOuting, remoteResponse, remoteRide, track,
+  friendship, movedFriend, invitation, outing, outingPhoto, outingRide, outingRideMoment, outingVideo, remoteActor, remoteOuting, remoteResponse, remoteRide, track,
   user,
 } from '@/db/schema';
 import { listParticipants } from '@/lib/outings/participants';
@@ -188,7 +188,13 @@ function friendItems(db: Db, s: Scope, after: string, limit: number): Item[] {
     // A local friend is exported as their actor on this server; an account without a handle cannot be followed from elsewhere.
     if (u?.handle) out.push({ id: f.id, kind: 'friend', actor: `${publicOrigin()}/ap/users/${u.handle}`, name: u.name });
   }
-  return out;
+  // Local friends repointed by the move (#2020): their friendship rows are gone, the snapshot keeps them.
+  const moved = db.select().from(movedFriend).where(and(eq(movedFriend.userId, s.userId), gt(movedFriend.id, after))).orderBy(asc(movedFriend.id)).limit(limit).all();
+  for (const m of moved) {
+    const u = db.select({ handle: user.handle, name: user.name }).from(user).where(eq(user.id, m.friendUserId)).get();
+    if (u?.handle) out.push({ id: m.id, kind: 'friend', actor: `${publicOrigin()}/ap/users/${u.handle}`, name: u.name });
+  }
+  return mergeById(out, [], limit);
 }
 
 /** My answers to upcoming remote outings, to be sent again by the main account. */
