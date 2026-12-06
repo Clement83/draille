@@ -116,9 +116,9 @@ All code runs in containers. **`docker-compose.yml` = compose file of the mainta
 
 Production runs **only** on images published by CI (`.github/workflows/images.yml`): `edge` on every push to `main`, `X.Y.Z`, `X.Y` and `latest` on a `vX.Y.Z` tag (amd64 + arm64). Nothing is built on the server.
 
-**Regular ticket** (feature, fix, refactor): commit on `main` locally; **no push, no tag, no production pull**. Test on `app-dev` (and e2e). The change reaches production with the next release.
+**Regular ticket** (feature, fix, refactor): commit on `main` locally; **no push, no tag, no production pull** (only the MEP does these). Test on `app-dev` (and e2e). The change reaches production with the next release.
 
-**Release ticket** (title `[MEP]`; every epic ends with one, depending on its last sub-ticket):
+**Release** (the automatic MEP served at the end of every epic; the runnable procedure with exact commands is the `## MEP` section at the end of this file, the rules are these steps):
 
 1. Clean working tree; tests, lint, `tsc --noEmit`, `tokens:check` and e2e green on `app-dev`.
 2. Pick the version from the commits since the last tag (`git log $(git describe --tags --abbrev=0 2>/dev/null)..HEAD --oneline`): while in `0.x`, a `feat` bumps the minor, only `fix`es bump the patch; a breaking change bumps the minor (major after `1.0.0`).
@@ -134,3 +134,94 @@ Never move or delete a published tag; a bad release is fixed by a new patch rele
 ## Tests
 
 One test per behaviour, in `tests/`. Coverage measured on `src/lib`, `src/app/api`, `src/proxy.ts`, `src/db`; the thresholds in `vitest.config.ts` (just below the current level) are enforced in CI: raise them when coverage goes up, never lower them to let a change through. Editor (#1522): gestures as pure functions in `src/lib/editor/gestures.ts` (`track-editor.tsx` only calls them); scenarios in `tests/editor-scenarios.test.ts` through the simulator `tests/helpers/editor-sim.ts` (reducer + routing simulated with the real BRouter fixtures `tests/fixtures/brouter/segments.json`, fake screen projection); fixtures (re)recorded and checked against the real BRouter with `docker compose -f docker-compose.yml exec app-dev npx tsx scripts/editor-routing-check.ts [--record]`. Every new editor gesture or bug = a scenario. **Frozen segments (#1686)**: a `line` segment carrying `coords` (import/copy) is *frozen*, a deliberate straight line has none; `moveWaypoint`/`deviateWaypoint` turn frozen neighbours into `route` (recomputed by BRouter); `StoredDoc.frozen?: boolean[]` (optional, legacy documents use a bend heuristic) lets reopening give them their line back; a BRouter failure flags the segment `failed` (red dotted line, retry through the segment menu, warning on publish). **Widened detour (#1641)**: `src/lib/editor/choice.ts` (`planWiden`/`buildWiden`, caps 3 km / 12 points, 8 m tolerance) computes, after a drag, a "new path" that skips the hand-placed points between divergence and rejoin; `state.choice` = new/old pair (actions `widen`, `selectChoice` without history, `commitChoice` = one entry; a following gesture validates the option; undo = before the drag); **desktop UI (#1642)**: `track-editor.tsx` starts the widened computation after a drag (desktop only: routing of the anchors then `buildWiden` → `widen`); both paths are coloured by slope with a halo (selected = thick `primary`, other = thinner `muted`, sources `choice`/`choice-hit-src`, `slope-other`), `ChoiceLabels` chips (difference in km · elevation gain vs the other, click = `selectChoice`), "Keep this path" button + Enter/Escape = `commitChoice`, A = toggle. Mobile: no pair (#1537). e2e: `editor.spec.ts`. **Alternatives visible + hover preview (#1811, desktop)**: alternatives drawn with casing + `map-alt` token (indigo, 5 px); hovering (mouse or keyboard focus) an `AltLabels`/`ChoiceLabels` chip or an `alt-hit`/`choice-hit` line sets `hoverAlt` in `track-editor.tsx`: the line is drawn on top (`alt-hl` source), the current path and other alternatives are dimmed, and `ctl.stats` (profile + km/gain cells) becomes the alternative's preview (`resolveSegment` on a copy / the choice doc); the document and history are untouched, leaving restores the previous state, click unchanged. e2e: `editor.spec.ts` (#1811). Tests: `tests/editor-choice.test.ts` (sim `choice: true`). **Validated path frozen (#1812, desktop)**: keeping a "new/old" option (`commitChoice`, explicit or by the next gesture) or choosing a BRouter alternative (`chooseRoute`) queues the kept lines in `state.toFreeze`; `freezeCuts` (`src/lib/editor/freeze.ts`, divide and conquer on the largest gap, 8 m tolerance, cap 24 points, routing injected) finds the fewest vertices that make BRouter give the line back, and the `freeze` action splits the segment there (normal waypoints, lines kept, no history entry: undo = before the validation; undo/redo clear `toFreeze`). Alternatives vanish after validation (undo brings them back); a new drag proposes them again from the frozen path. Test: `tests/editor-freeze.test.ts` (`EditorSim.freeze()`, `router`). Guard rails: `api-auth-guard` (every private `/api` route answers 401 without a session), `proxy`, `migrations` (Drizzle schema = migrated database), `api-routes` (statuses, drafts, malformed imports). Before proposing a change: tests, lint and `tsc --noEmit` must pass.
+
+## MEP
+
+Procedure followed by the devops agent when AgentFlow serves the release (MEP) of an epic of singletrack. It applies the "Releases" rules above with exact commands. Instance-specific facts (server paths, `.env`, fed-test) are in `AGENTS.local.md`: read it first. Production is the `app`/`brouter`/`offline-worker` services of `docker-compose.yml`, pinned by `SINGLETRACK_TAG` in `.env`; nothing is built on the server. Never `down -v`, never delete a tag, never `push --force`.
+
+### 1. Nothing to publish?
+
+List the files touched by the epic: `git log --name-only --format= --grep '#<id>'` for each ticket of the epic. Answer `done` "nothing to publish" if they only touch docs (`*.md`, `docs/`). Anything else (`src/`, `messages/`, `public/`, `package*.json`, `Dockerfile`, `compose.yml`, `docker-compose.yml`, `brouter/`, `scripts/`, `.github/`) is published: a code-only `fix` or `chore` makes a patch release.
+
+### 2. Prerequisites
+
+- `git status --short` empty and `git branch --show-current` is `main`. Otherwise `blocked`: uncommitted work is not the MEP's to commit.
+- Green on `app-dev` (`docker compose --profile dev up -d app-dev`, then `docker compose stop app-dev` at the end): `docker compose exec app-dev npm test`, `docker compose exec app-dev npm run lint`, `docker compose exec app-dev npx tsc --noEmit`, `docker compose exec app-dev npm run tokens:check`, `docker compose --profile e2e run --rm e2e`. Any failure = `blocked` with the output; nothing has been pushed yet.
+- Production healthy before touching it: `docker compose ps` (`app`, `brouter`, `offline-worker` healthy) and `curl -s http://localhost:3700/api/health` returns `"status":"ok"`. Note the version in service: `grep ^SINGLETRACK_TAG= .env` (the rollback target, called `OLD` below).
+- **Database backup** (hot, consistent), with `X.Y.Z` = the new version chosen in step 3:
+  ```bash
+  docker compose exec app node -e "require('better-sqlite3')('/app/data/singletrack.db').backup('/app/data/backups/pre-vX.Y.Z.db').then(()=>console.log('ok'))"
+  ls -l data/backups/pre-vX.Y.Z.db     # must exist and be non-empty
+  ```
+  No backup, no deployment. Never change or regenerate `FEDERATION_KEY_ENC` in `.env`.
+- Dependents: the Android apps (sillage and others) check in their own MEP the server version they require. This release is published first; do not publish one that changes or drops an `/api/app/*` contract without checking that the app side is planned (otherwise `blocked`).
+
+### 3. Steps
+
+Version: from `git log $(git describe --tags --abbrev=0)..HEAD --oneline`: a `feat` bumps the minor, only `fix`/`chore` bump the patch, a breaking change bumps the minor (major after `1.0.0`). Then, in the project folder:
+
+```bash
+docker compose exec app-dev npm version X.Y.Z --no-git-tag-version   # package.json + package-lock.json
+# CHANGELOG.md: rename "## [Unreleased]" to "## [X.Y.Z] - YYYY-MM-DD" (Added/Changed/Fixed/Removed, English, user-facing); leave an empty "## [Unreleased]" above it
+git add package.json package-lock.json CHANGELOG.md
+git commit -m "chore(release): vX.Y.Z"
+git tag -a vX.Y.Z -m "vX.Y.Z"
+git push origin main vX.Y.Z
+```
+
+If the push is refused, stop: `blocked`, nothing is deployed. Wait for CI (public API, no token; poll every minute, 45 min at most):
+
+```bash
+curl -s "https://api.github.com/repos/Clement83/singletrack/actions/runs?event=push&branch=vX.Y.Z" | python3 -c "import sys,json;print([(r['name'],r['status'],r['conclusion']) for r in json.load(sys.stdin)['workflow_runs']])"
+```
+
+Both **Images** and **Release** must be `completed`/`success`. Release fails if the tag differs from `package.json` or the CHANGELOG section is missing: fix with a new patch version, never move the tag. Then deploy:
+
+```bash
+cp .env data/backups/env-pre-vX.Y.Z.bak                              # keep the old .env (secrets, OLD tag)
+sed -i 's/^SINGLETRACK_TAG=.*/SINGLETRACK_TAG=X.Y.Z/' .env
+docker compose pull app brouter offline-worker
+docker compose up -d app brouter offline-worker
+```
+
+Recreating `brouter` breaks the `links` of `app` ("Cannot link to a non running container"): if `app` is not healthy afterwards, `docker compose up -d --force-recreate --no-deps app`.
+
+Last, the federation test instances (mandatory, #1858), once production is verified (step 4):
+
+```bash
+cd fed-test
+for i in 1 2; do docker compose exec -T fed$i node -e "require('better-sqlite3')('/app/data/singletrack.db').backup('/app/data/pre-X.Y.Z.db').then(()=>console.log('ok'))"; done
+sed -i 's/^FED_TAG=.*/FED_TAG=X.Y.Z/' .env
+docker compose pull && docker compose up -d
+```
+
+### 4. Verifications
+
+Wait up to 2 min for the healthchecks, then:
+
+```bash
+docker compose ps                                          # app, brouter, offline-worker: healthy
+curl -s http://localhost:3700/api/health                   # {"status":"ok","version":"X.Y.Z"}
+curl -s https://singletrack.quintard.me/api/health         # same, through nginx
+docker compose logs --tail 50 app                          # no migration or start-up error
+curl -s https://fed1.singletrack.quintard.me/api/health; curl -s https://fed2.singletrack.quintard.me/api/health   # X.Y.Z, after the fed-test step
+```
+
+A wrong version, an unhealthy service or an error in the logs triggers the rollback.
+
+### 5. Rollback
+
+Production (`OLD` = the tag noted in step 2):
+
+```bash
+sed -i 's/^SINGLETRACK_TAG=.*/SINGLETRACK_TAG=OLD/' .env
+docker compose pull app brouter offline-worker && docker compose up -d app brouter offline-worker
+```
+
+Migrations only move forward. If the release added one (`git diff vOLD..vX.Y.Z --stat -- src/db/migrations`) and `app` does not start on `OLD` (`docker compose logs --tail 50 app`): `docker compose stop app`, move `data/singletrack.db` and its `-wal`/`-shm` files aside (`mv data/singletrack.db data/singletrack.db.failed-X.Y.Z`), copy `data/backups/pre-vX.Y.Z.db` to `data/singletrack.db`, `docker compose up -d app`. Redo step 4 against `OLD`. fed-test: put the old `FED_TAG` back, `pull`, `up -d` (restore `pre-X.Y.Z.db` if a migration was added). Then answer `blocked` with the cause and "rollback done". The tag and the GitHub Release stay published (never move or delete them): the fix is a new patch release.
+
+### 6. Report
+
+- Version published (`git describe --tags`), commit (`git log -1 --oneline`), CI runs (Images, Release) green, backup file used.
+- Result of each check of step 4, including fed1/fed2.
+- For Clément to check: https://singletrack.quintard.me in a browser (sign-in, map, an outing), the GitHub Release notes, and that the Android apps (sillage) still connect to the new server version.

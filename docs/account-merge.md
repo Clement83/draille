@@ -205,7 +205,7 @@ Texts follow the existing UI rules (no explanatory copy beyond what the action n
 | P9 | [Fédération][Sorties] Remote co-organiser: protocol and server | `outing_coorganizer`, set by the move, Event with guest list to the co-organiser, `Update` / cancel / `Invite` from the co-organiser applied by `service.ts` rules and re-broadcast as the organiser, NodeInfo `singletrack:co-organizer`, tests | P3 | M |
 | P10 | [Fédération][Sorties] Remote co-organiser: UI on `/sorties/distante/<id>` | edit / cancel / invite when I am co-organiser, guest list, FR + EN texts, e2e | P9 | M |
 | P11 | [Fédération][Comptes] Two-instance test, docs and Mastodon check | full merge in `scripts/federation-two-instances.ts` (alias → move → friends → import → co-organiser), `docs/federation.md` section, `AGENTS.md`, manual check with a real Mastodon follower | P4–P10 | S |
-| P12 | [MEP] Release of the account merge | release procedure | P11 | S |
+| P12 | Release of the account merge (automatic MEP of the epic, `## MEP` in AGENTS.md) | release procedure | P11 | S |
 | — | [Humain] Decisions Q2 (others' media) and Q3 (delete the old account) | maintainer decisions with the recommendations above | — | — |
 
 Independent of this epic but needed for §7: **account deletion** (general feature), to open as its own epic if the maintainer wants it.
