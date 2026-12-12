@@ -3,6 +3,7 @@ import { requireUser } from '@/lib/current-user';
 import { AccountMenu } from '@/components/account-menu';
 import { MovedBanner } from '@/components/account/moved-banner';
 import { DuplicateBannerServer } from '@/components/account/duplicate-banner-server';
+import { NavTracker } from '@/components/back-link';
 import { ClientMessages } from '@/i18n/client-messages';
 
 export const dynamic = 'force-dynamic';
@@ -15,6 +16,7 @@ export default async function PrivateLayout({ children }: { children: React.Reac
     <ClientMessages zone="private">
       <MovedBanner userId={user.id} />
       <DuplicateBannerServer userId={user.id} />
+      <NavTracker />
       {children}
       <AccountMenu user={user} />
     </ClientMessages>
