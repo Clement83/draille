@@ -32,7 +32,7 @@ export default async function Page({ params }: { params: Promise<{ token: string
           <>
             <h1 className="text-title">{t('inviteGoneTitle')}</h1>
             <p className="text-muted-foreground">{t('inviteGone')}</p>
-            <Button asChild variant="outline"><Link href="/copains">{t('title')}</Link></Button>
+            <Button asChild variant="outline"><Link href="/profil?onglet=copains">{t('title')}</Link></Button>
           </>
         )}
       </main>

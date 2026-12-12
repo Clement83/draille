@@ -22,7 +22,7 @@ export function AcceptInvite({ token }: { token: string }) {
         try {
           const res = await fetch('/api/friends/redeem', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) });
           const data = await res.json().catch(() => ({}));
-          if (res.ok) { toast.success(t('accepted')); router.push('/copains'); }
+          if (res.ok) { toast.success(t('accepted')); router.push('/profil?onglet=copains'); }
           else toast.error(errText(data.error === 'not_found' ? 'inviteGone' : data.error));
         } catch { toast.error(errText('network')); }
         finally { setBusy(false); }

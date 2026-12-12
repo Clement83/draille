@@ -1191,6 +1191,13 @@
       "autre": "Autre source"
     }
   },
+  "myProfile": {
+    "title": "Mon profil",
+    "editProfile": "Modifier mon profil",
+    "seeStats": "Mes sorties et statistiques",
+    "options": "Options",
+    "tabs": { "label": "Sections du profil", "profil": "Profil", "copains": "Copains", "apps": "Apps" }
+  },
   "pages": {
     "options": "Options · Singletrack",
     "merge": "Fusion de comptes · Singletrack",
@@ -1203,7 +1210,8 @@
     "contacts": "Mes potes",
     "history": "Nos sorties · Singletrack",
     "friends": "Mes copains · Singletrack",
-    "profile": "Profil · Singletrack"
+    "profile": "Profil · Singletrack",
+    "myProfile": "Mon profil · Singletrack"
   },
   "comments": {
     "title": "Discussion",

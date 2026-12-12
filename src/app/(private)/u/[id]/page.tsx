@@ -11,9 +11,6 @@ import { requireUser } from '@/lib/current-user';
 import { formatElevation, formatKm } from '@/lib/format';
 import { getProfile, type ProfileRide } from '@/lib/user-profile';
 import { initialOf } from '@/lib/outings/participants-summary';
-import { ProfileEditor } from '@/components/profile-editor';
-import { federationEnabled, fedAddress } from '@/lib/federation/config';
-import { getHandle } from '@/lib/federation/handle';
 
 export const dynamic = 'force-dynamic';
 export async function generateMetadata(): Promise<Metadata> {
@@ -27,11 +24,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const p = getProfile(getDb().db, me.id, id);
   if (!p) notFound();
   const t = await getTranslations('userProfile');
-  let fed: { handle: string; address: string; canChange: boolean } | null = null;
-  if (p.isSelf) {
-    const { handle, canChange } = getHandle(getDb().db, me.id);
-    if (handle && federationEnabled()) fed = { handle, address: fedAddress(handle), canChange };
-  }
+  const tm = await getTranslations('myProfile');
   const locale = (await getLocale()) as 'fr' | 'en';
   const day = (d: Date) => d.toLocaleDateString(locale === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Paris' });
 
@@ -59,7 +52,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     <>
       <main className="mx-auto flex w-full max-w-2xl flex-col gap-5 px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] lg:pt-16 pb-[calc(var(--spacing-nav)+2rem+env(safe-area-inset-bottom))] lg:pl-[calc(var(--spacing-rail)+1rem)]">
         <PageHeader title={p.name} />
-        <Link href="/copains" className="flex min-h-touch items-center gap-2 text-body font-semibold text-primary underline-offset-4 hover:underline active:opacity-70">
+        <Link href="/profil?onglet=copains" className="flex min-h-touch items-center gap-2 text-body font-semibold text-primary underline-offset-4 hover:underline active:opacity-70">
           <ArrowLeft aria-hidden className="size-5" /> {t('back')}
         </Link>
         <div className="flex items-center gap-3">
@@ -68,7 +61,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             {p.isSelf ? t('yours', { visibility: t(p.visibility) }) : p.isFriend ? t('friend') : t('publicProfile')}
           </p>
         </div>
-        {p.isSelf && <ProfileEditor name={p.name} visibility={p.visibility} fed={fed} />}
+        {p.isSelf && <Link href="/profil" className="flex min-h-touch items-center text-body font-semibold text-primary underline-offset-4 hover:underline active:opacity-70">{tm('editProfile')}</Link>}
         {p.totals.outings === 0 ? (
           <EmptyState icon={Bike} title={t('emptyTitle')}>{t('emptyBody')}</EmptyState>
         ) : (

@@ -1191,6 +1191,13 @@
       "autre": "Other source"
     }
   },
+  "myProfile": {
+    "title": "My profile",
+    "editProfile": "Edit my profile",
+    "seeStats": "My rides and stats",
+    "options": "Options",
+    "tabs": { "label": "Profile sections", "profil": "Profile", "copains": "Friends", "apps": "Apps" }
+  },
   "pages": {
     "options": "Options · Singletrack",
     "merge": "Merge accounts · Singletrack",
@@ -1203,7 +1210,8 @@
     "contacts": "My buddies",
     "history": "Our rides · Singletrack",
     "friends": "My friends · Singletrack",
-    "profile": "Profile · Singletrack"
+    "profile": "Profile · Singletrack",
+    "myProfile": "My profile · Singletrack"
   },
   "comments": {
     "title": "Discussion",

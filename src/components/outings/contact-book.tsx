@@ -102,7 +102,7 @@ export function ContactBook({ contacts, archived, friends }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <Button asChild variant="secondary" size="lg"><Link href="/copains"><Users aria-hidden /> {t('friends')}</Link></Button>
+      <Button asChild variant="secondary" size="lg"><Link href="/profil?onglet=copains"><Users aria-hidden /> {t('friends')}</Link></Button>
       <form
         className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm"
         onSubmit={async (e) => { e.preventDefault(); if (await call('/api/contacts', 'POST', { name })) setName(''); }}

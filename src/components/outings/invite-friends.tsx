@@ -65,7 +65,7 @@ export function InviteFriends({ endpoint, friends }: { endpoint: string; friends
           </ul>
         </>
       )}
-      <Link href="/copains" className="flex min-h-touch items-center text-small font-medium text-primary underline-offset-4 hover:underline active:opacity-70">{t('friendsLink')}</Link>
+      <Link href="/profil?onglet=copains" className="flex min-h-touch items-center text-small font-medium text-primary underline-offset-4 hover:underline active:opacity-70">{t('friendsLink')}</Link>
       {picked.length > 0 && (
         <div className="sticky bottom-0 z-10 -mx-4 -mb-4 rounded-b-2xl border-t border-border bg-background/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur">
           <Button size="lg" className="w-full" disabled={busy} onClick={submit}><Check aria-hidden /> {t('invite', { n: picked.length })}</Button>

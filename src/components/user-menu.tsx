@@ -10,8 +10,6 @@ import { DESKTOP, useMediaQuery } from '@/lib/use-media-query';
 import { authClient } from '@/lib/auth-client';
 import { Button } from '@/components/ui/button';
 import { ActionSheet } from '@/components/ui/action-sheet';
-import { FederatedAddress } from '@/components/federated-address';
-import { AppDevices } from '@/components/app-devices';
 
 type User = { id: string; name: string; email: string; fed?: { handle: string; address: string; canChange: boolean } | null };
 
@@ -33,7 +31,7 @@ function Avatar({ name, className }: { name: string; className?: string }) {
 }
 
 /** Menu content (#1992): the essentials only; settings live on /compte. Shared by the mobile drawer and the desktop panel. */
-function MenuBody({ user, onDone, onPair, version }: { user: User; onDone: () => void; onPair: () => void; version: string }) {
+function MenuBody({ onDone, version }: { onDone: () => void; version: string }) {
   const t = useTranslations('userMenu');
   const tProfile = useTranslations('userProfile');
   const router = useRouter();
@@ -41,7 +39,7 @@ function MenuBody({ user, onDone, onPair, version }: { user: User; onDone: () =>
     <div className="flex flex-col gap-block">
       <div className="flex flex-col gap-1">
         <Button asChild variant="ghost" className="w-full justify-start">
-          <Link href={`/u/${user.id}`} onClick={onDone}>
+          <Link href="/profil" onClick={onDone}>
             <UserRound aria-hidden />
             {tProfile('myProfile')}
           </Link>
@@ -53,10 +51,11 @@ function MenuBody({ user, onDone, onPair, version }: { user: User; onDone: () =>
           </Link>
         </Button>
       </div>
-      {user.fed && <FederatedAddress {...user.fed} compact />}
-      <Button variant="outline" className="w-full justify-start" onClick={onPair}>
-        <Smartphone aria-hidden />
-        {t('appDevices.pair')}
+      <Button asChild variant="outline" className="w-full justify-start">
+        <Link href="/profil?onglet=apps" onClick={onDone}>
+          <Smartphone aria-hidden />
+          {t('appDevices.pair')}
+        </Link>
       </Button>
       <Button
         variant="outline"
@@ -101,9 +100,6 @@ export function UserMenu({ user, className, version }: { user: User; className?:
   const pathname = usePathname();
   const desktop = useMediaQuery(DESKTOP);
   const [open, setOpen] = useState(false);
-  // The companion-app popup lives outside the menu: it survives the menu closing (#1993).
-  const [pairOpen, setPairOpen] = useState(false);
-  const tApp = useTranslations('userMenu.appDevices');
   const panelId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -147,21 +143,10 @@ export function UserMenu({ user, className, version }: { user: User; className?:
 
   if (HIDDEN_ON.includes(pathname)) return null;
 
-  const onPair = () => {
-    setOpen(false);
-    setPairOpen(true);
-  };
-  const pairSheet = (
-    <ActionSheet open={pairOpen} onOpenChange={setPairOpen} title={tApp('title')}>
-      <AppDevices />
-    </ActionSheet>
-  );
-
   if (desktop)
     return (
       <>
         {trigger}
-        {pairSheet}
         {open && (
           <div
             ref={panelRef}
@@ -176,7 +161,7 @@ export function UserMenu({ user, className, version }: { user: User; className?:
                 <X />
               </Button>
             </div>
-            <MenuBody user={user} version={version} onDone={() => setOpen(false)} onPair={onPair} />
+            <MenuBody version={version} onDone={() => setOpen(false)} />
           </div>
         )}
       </>
@@ -185,9 +170,8 @@ export function UserMenu({ user, className, version }: { user: User; className?:
   return (
     <>
       <ActionSheet open={open} onOpenChange={setOpen} title={t('title')} trigger={trigger} header={<Identity user={user} />}>
-        <MenuBody user={user} version={version} onDone={() => setOpen(false)} onPair={onPair} />
+        <MenuBody version={version} onDone={() => setOpen(false)} />
       </ActionSheet>
-      {pairSheet}
     </>
   );
 }
