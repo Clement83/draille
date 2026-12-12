@@ -412,6 +412,8 @@
       "codeInvite": "Code d’invitation",
       "codeAddress": "Adresse",
       "codePairing": "Code d’association",
+      "hintAddress": "Un ami la scanne ou saisit cette adresse dans « Ajouter un copain » pour t’envoyer une demande, même depuis un autre serveur.",
+      "hintPairing": "Scanne-le avec l’app Sillage pour associer ton téléphone à ton compte. Il expire au bout de 5 minutes.",
       "viewQr": "QR",
       "viewLink": "Lien",
       "copyValue": "Copier"

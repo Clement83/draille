@@ -116,7 +116,7 @@ export function FriendsScreen({ friends, incoming, outgoing, blocked = [], feder
       {federation && myAddress && (
         <section className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4 shadow-sm">
           <h2 className="text-heading">{t('myAddressTitle')}</h2>
-          <ShareCard url={`/ap/users/${myAddress.split('@')[0]}`} code={myAddress} codeLabel={tcard('codeAddress')} title={t('myAddressTitle')} />
+          <ShareCard url={`/ap/users/${myAddress.split('@')[0]}`} code={myAddress} codeLabel={tcard('codeAddress')} title={t('myAddressTitle')} hint={tcard('hintAddress')} />
         </section>
       )}
       {federation && <AddFriendSheet />}

@@ -412,6 +412,8 @@
       "codeInvite": "Invitation code",
       "codeAddress": "Address",
       "codePairing": "Pairing code",
+      "hintAddress": "A friend scans it, or types this address in “Add a friend”, to send you a request, even from another server.",
+      "hintPairing": "Scan it with the Sillage app to pair your phone with your account. It expires after 5 minutes.",
       "viewQr": "QR",
       "viewLink": "Link",
       "copyValue": "Copy"

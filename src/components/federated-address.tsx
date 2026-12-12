@@ -40,7 +40,7 @@ export function FederatedAddress({ handle, address, canChange, compact = false }
   return (
     <section className="flex flex-col gap-2">
       <h3 className="text-label uppercase text-muted-foreground">{t('fedTitle')}</h3>
-      <ShareCard url={`/ap/users/${handle}`} code={address} codeLabel={tc('codeAddress')} title={t('fedTitle')} variant={compact ? 'compact' : 'full'} />
+      <ShareCard url={`/ap/users/${handle}`} code={address} codeLabel={tc('codeAddress')} title={t('fedTitle')} hint={compact ? undefined : tc('hintAddress')} variant={compact ? 'compact' : 'full'} />
       {canChange && !compact &&
         (editing ? (
           <form onSubmit={save} className="flex flex-col gap-3">

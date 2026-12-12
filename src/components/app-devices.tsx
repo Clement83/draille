@@ -61,7 +61,7 @@ export function AppDevices() {
   return (
     <section className="flex flex-col gap-2">
       {shown ? (
-        <ShareCard url={shown.link} code={shown.code} codeLabel={tc('codePairing')} title={t('title')} personal />
+        <ShareCard url={shown.link} code={shown.code} codeLabel={tc('codePairing')} title={t('title')} hint={tc('hintPairing')} personal />
       ) : (
         <Button variant="outline" className="w-full justify-start" disabled={pending} onClick={() => void start()}>
           <Smartphone aria-hidden />

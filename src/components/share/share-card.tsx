@@ -23,6 +23,8 @@ type Props = {
   title: string;
   /** The link/QR belongs to one person: shows the "don't share" mention. */
   personal?: boolean;
+  /** One sentence saying what this QR code is for, shown under the card (full variant only). */
+  hint?: string;
   /** Message sent with the link by Web Share and copied before it. */
   shareText?: string;
   /** `compact` (#1993): one line (the code), discreet "QR · Lien" text links below and a copy icon; for the menu only. */
@@ -34,7 +36,7 @@ type Props = {
  * theme) and Code (raw value, grouped for reading). Used for every invitation / address / pairing.
  * The `compact` variant (#1993) shows the value on one line and reveals the QR or the link on demand.
  */
-export function ShareCard({ url, code, codeLabel, title, personal = false, shareText, variant = 'full' }: Props) {
+export function ShareCard({ url, code, codeLabel, title, hint, personal = false, shareText, variant = 'full' }: Props) {
   const t = useTranslations('share.card');
   const [tab, setTab] = useState<Tab>('link');
   const [compactView, setCompactView] = useState<CompactView>('code');
@@ -175,6 +177,7 @@ export function ShareCard({ url, code, codeLabel, title, personal = false, share
           </>
         )}
       </div>
+      {hint && <p className="text-small text-muted-foreground text-pretty">{hint}</p>}
       {personal && <p className="text-small font-medium text-destructive text-pretty">{t('personal')}</p>}
     </div>
   );
