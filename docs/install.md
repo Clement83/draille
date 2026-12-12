@@ -1,4 +1,4 @@
-# Installing Singletrack on your server
+# Installing Draille on your server
 
 Requirements: a server (NAS, mini PC, VPS) with **Docker + Docker Compose**, ≈ 2 GB of RAM, a few hundred MB of disk (≈ 770 MB more for routing across the whole of France), and, to send the sign-in emails, a [Resend](https://resend.com) account with a verified domain.
 

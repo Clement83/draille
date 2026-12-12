@@ -1,4 +1,4 @@
-# Contributing to singletrack
+# Contributing to Draille
 
 Thanks for your interest. No CLA: you keep your rights on your contributions, which are released under the repository licence, the GNU AGPL v3 or later (see `LICENSE`).
 

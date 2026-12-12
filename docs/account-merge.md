@@ -1,6 +1,6 @@
 # Merging two accounts from different servers (#1888, epic #1887)
 
-Status: built (epic #1887, P2–P15), checked end to end between two servers by #1979 (§20, with its known gaps). §1–§11 are the original study (2026-11-30); the implementation notes follow. This document says what was built, in which order, and with which risks, so that one person who ended up with two singletrack accounts on two federated servers can keep **one main account**.
+Status: built (epic #1887, P2–P15), checked end to end between two servers by #1979 (§20, with its known gaps). §1–§11 are the original study (2026-11-30); the implementation notes follow. This document says what was built, in which order, and with which risks, so that one person who ended up with two Draille accounts on two federated servers can keep **one main account**.
 
 Scope decided by the maintainer (epic #1887): **merge into a main account**, not a continuous synchronisation of two live accounts (no standard exists for that). Upcoming outings organised by the old account **stay on the old server**, and the main account becomes their remote co-organiser.
 
@@ -10,7 +10,7 @@ Throughout, three levels are kept apart:
 
 - **Standard**: written in a published specification or report.
 - **Common practice**: what Mastodon (and software that follows it) does, documented by that software.
-- **singletrack**: our own choice, which no other software is expected to understand.
+- **Draille**: our own choice, which no other software is expected to understand.
 
 ## 1. State of the art
 
@@ -41,7 +41,7 @@ Throughout, three levels are kept apart:
 
 This is exactly Mastodon's shape. Note: a single alias is serialised as a string, not an array; readers must accept both (Fedify's parser does).
 
-### 1.3 Consequences for singletrack
+### 1.3 Consequences for Draille
 
 - Friends move with **standard `Move` + `alsoKnownAs`** (interoperable with Mastodon for the actors who follow us).
 - Content (tracks, outings, rides, photos, videos) has **no usable standard**: LOLA is the closest model (server-to-server pull, `previously`), but it is a draft built on OAuth. We take its **shape** (pull by the destination, collections, new ids that remember the old ones, 429) and authenticate with what we already have: **HTTP signatures of the main account**, authorised by the `movedTo` the old account published. This part is **singletrack-only**.
@@ -52,18 +52,18 @@ This is exactly Mastodon's shape. Note: a single alias is serialised as a string
 The proof must come from **both sides**, each signed in on its own server:
 
 1. **Main account declares the old one** (`alsoKnownAs`): the person, signed in on the new server, types the old address. Alone, this proves nothing and does nothing (Mastodon: aliases are harmless and "not used for anything other than profile moves").
-2. **Old account confirms** (`Move` + `movedTo`): the person, signed in on the old server **with a fresh email code** (singletrack is passwordless: a new sign-in code replaces Mastodon's password prompt), names the main account. The old server fetches the main actor **fresh (no cache)** and refuses unless its `alsoKnownAs` contains the old actor URL.
+2. **Old account confirms** (`Move` + `movedTo`): the person, signed in on the old server **with a fresh email code** (Draille is passwordless: a new sign-in code replaces Mastodon's password prompt), names the main account. The old server fetches the main actor **fresh (no cache)** and refuses unless its `alsoKnownAs` contains the old actor URL.
 
 Each statement is published in an actor document served by the server that owns that account, and every activity is signed by that account's key: a third party can check both with nothing more than HTTP signatures. No shared secret, no OAuth.
 
-**Smoother path (singletrack)**: after step 1, the new server shows a link to `https://old.example/compte/fusion?target=<main actor URL>` (same idea as `joinUrl`, §13 of `docs/federation.md`). The old server only uses `target` to pre-fill; it still checks the alias itself.
+**Smoother path (Draille)**: after step 1, the new server shows a link to `https://old.example/compte/fusion?target=<main actor URL>` (same idea as `joinUrl`, §13 of `docs/federation.md`). The old server only uses `target` to pre-fill; it still checks the alias itself.
 
 ## 3. Friends: sending and receiving `Move`
 
 ### 3.1 Old server (sender)
 
 - Sets `user.moved_to` (actor URL) and `user.moved_at`; the actor is served with `successor` (`movedTo`).
-- Sends `Move { actor: old, object: old, target: main, to: old's followers }` to the inbox of **every remote actor with a friendship row** (accepted, and pending requests either way). singletrack does not keep a separate Fediverse `followers` list (§10 of `docs/federation.md`): a Mastodon account that follows us is a friendship row, so it is covered. Shared inboxes deduplicate deliveries per server.
+- Sends `Move { actor: old, object: old, target: main, to: old's followers }` to the inbox of **every remote actor with a friendship row** (accepted, and pending requests either way). Draille does not keep a separate Fediverse `followers` list (§10 of `docs/federation.md`): a Mastodon account that follows us is a friendship row, so it is covered. Shared inboxes deduplicate deliveries per server.
 - **Local friends of the old account** (same server) get no `Move`: the old server repoints them itself, i.e. each becomes a **remote** friend of the main account (`friendship.remote_actor_id` = main actor, a `Follow` sent to the main account). If they already are friends of the main account, nothing is created. Their friendship rows are deleted, so the old server first records them in `moved_friend` (migration `0051`, #2020); the export's `friends` collection lists that snapshot (as actor URLs on this server) so the main account can auto-accept their `Follow` (§3.3).
 - Cooldown: **30 days** between two moves of the same account (Mastodon's value), and one move at a time.
 
@@ -103,11 +103,11 @@ Remote software that ignores `Move` (or a server that is down for more than the 
 | Buddy book (`contact`), emails, invitation tokens, app tokens, sessions, account preferences | No | Buddy book and emails are never federated (§1 of `docs/federation.md`). Preferences are not worth a protocol |
 | Comments | No | Out of federation v1 |
 
-### 4.2 Format and transport (singletrack)
+### 4.2 Format and transport (Draille)
 
 - **Pull by the new server**, LOLA-style: the old account's actor gets an `endpoints.singletrackExport` URL. It answers **only** a request signed by the actor in `movedTo` (same check as `/ap/rides/<id>`, §12 of `docs/federation.md`: `getSignedKeyOwner`), otherwise 403 (404 if the account is not moved). Implemented by #1971 under `/ap/export/<handle>`: see §13.
 - **Manifest** `GET <export>`: counts and URLs of paginated collections `tracks`, `outings`, `rides`, `media`, `friends`, `responses` (each page ≤ 1 MB, ≤ 100 items, ordered by id, cursor `?after=`). Each item carries its **old id** (stored as `previously`-like provenance on the new side, for idempotence) and a version number of the format (`singletrack:export/1`).
-- **Media files**: `GET <export>/media/<id>` with HTTP `Range` (resumable), photos ≤ the published size, videos the converted MP4 (≤ 150 MB each, §Short videos in `AGENTS.md`). Originals are not kept by singletrack, so nothing better exists.
+- **Media files**: `GET <export>/media/<id>` with HTTP `Range` (resumable), photos ≤ the published size, videos the converted MP4 (≤ 150 MB each, §Short videos in `AGENTS.md`). Originals are not kept by Draille, so nothing better exists.
 - **Open window**: the export answers for **90 days** after the move (enough for a server that is down a few days), then closes. Nothing is deleted when it closes (§7).
 - Rate limits on the old server: 120 requests / minute for one export, 429 + `Retry-After` beyond.
 - **Downloadable archive (fallback)**: the same manifest and files in one ZIP, downloadable by the person from the old server's account page, importable by upload on the new server. Covers an old server that will shut down, and is the account-data download people expect anyway. Recommended as a later ticket, not v1 (Q4).
@@ -216,7 +216,7 @@ Independent of this epic but needed for §7: **account deletion** (general featu
 
 ### Duplicate id (#1966, step P11)
 
-Each account has `user.dup_id` = scrypt (N=2^15, r=8, p=1, 32 bytes, fixed salt `singletrack:dup-id:v1`, hex) of the normalised email (lower case, all whitespace removed). The parameters are part of the protocol: every singletrack server computes the same value. It is computed at sign-up and on email change (`databaseHooks`), and for existing accounts by a start-up catch-up (`backfillDupIds`, background). `user.dup_id_email` remembers the normalised email it came from.
+Each account has `user.dup_id` = scrypt (N=2^15, r=8, p=1, 32 bytes, fixed salt `singletrack:dup-id:v1`, hex) of the normalised email (lower case, all whitespace removed). The parameters are part of the protocol: every Draille server computes the same value. It is computed at sign-up and on email change (`databaseHooks`), and for existing accounts by a start-up catch-up (`backfillDupIds`, background). `user.dup_id_email` remembers the normalised email it came from.
 
 It is attached (`PropertyValue` named `singletrack:dup-id`) to `Follow`/`Accept` and `Join`/`TentativeAccept`/`Leave` **only if the recipient's NodeInfo announces `singletrack:dup-id`** (never Mastodon & co); the email never leaves the server. On receipt it is stored (`remote_actor_dup_id`) and compared with local accounts; a hit creates an `account_duplicate` row (`new` | `refused` | `linked`), also created when a local id is computed after the remote one. A match is only a proposal; nothing is automatic (banner/email = P12, account screen = P13).
 
@@ -224,7 +224,7 @@ It is attached (`PropertyValue` named `singletrack:dup-id`) to `Follow`/`Accept`
 
 **Banner, email and choice screen (#1973)**: `account_duplicate.banner_closed_at` / `notified_at` (migration `0046`). On a new match `notifyDuplicate` (`duplicate-notify.ts`) sends **one email per account, ever** (link to `/compte/fusion?with=<id>`, nothing to confirm). `DuplicateBanner` in the private layout shows the newest `new` match whose banner is open: "Link" → choice screen, "It's not me" ⇒ `refused`, cross ⇒ `PUT /api/profile/duplicates {id, close: true}` (never comes back; the match stays in the options). Moved accounts see no banner. `/compte/fusion?with=&main=local|remote` (`DuplicateChoice`): both accounts (server, creation date, tracks/rides counts, detection date), then the guidance: main = this account ⇒ alias here (address prefilled) + Move on the other server (link); main = the other ⇒ alias there (link) + Move here (address prefilled). The existing email codes stay the only proof. Detection is symmetric: each server matches on its own. Test `tests/duplicate-banner.test.ts`.
 
-**Privacy limit**: the id is deterministic, so an admin of another singletrack server who suspects a precise address can hash it and compare. The slow hash only makes mass guessing costly; this was accepted.
+**Privacy limit**: the id is deterministic, so an admin of another Draille server who suspects a precise address can hash it and compare. The slow hash only makes mass guessing costly; this was accepted.
 
 ## Implementation notes
 
@@ -319,7 +319,7 @@ The organiser's server sends each co-organiser its own copy of the `Event` (`pub
 4. On the **main** account: "Import my data" (tracks, ridden tracks, past outings with everyone's photos and videos, answers to upcoming remote outings, friends to accept).
 5. Then, optionally, delete the old account (offered on both sides once the import is complete), or keep the redirect.
 
-Limits: the duplicate id is a deterministic hash of the email, so an admin of another singletrack server who already knows an address can test it (§9, "Privacy limit"). Media of other participants are copied to the main account's server, inside a private history outing (maintainer's decision Q2). Moving back within 30 days is refused, and a `Move` cannot be undone for friends.
+Limits: the duplicate id is a deterministic hash of the email, so an admin of another Draille server who already knows an address can test it (§9, "Privacy limit"). Media of other participants are copied to the main account's server, inside a private history outing (maintainer's decision Q2). Moving back within 30 days is refused, and a `Move` cannot be undone for friends.
 
 ## 20. End-to-end check between two servers, privacy and Mastodon (#1979)
 
@@ -349,5 +349,5 @@ Limits: the duplicate id is a deterministic hash of the email, so an admin of an
 
 - Receiver `app/lib/activitypub/activity/move.rb`: ignores the `Move` unless `object` = the signing actor, fetches `target` fresh (`value_or_id`: string or object), requires `target.alsoKnownAs` to include the origin, then sets the redirect and runs `MoveWorker` (its local followers of the old account follow the new one). A 7-day lock per origin account prevents processing again.
 - Actor parsing `app/services/activitypub/process_account_service.rb`: `alsoKnownAs` goes through `as_array(…)` + `value_or_id`, so the single string Fedify writes for one alias is read too; `movedTo` is a plain URI.
-- What singletrack sends (checked by the scenario on the wire): `Move { actor = object = old actor, target = main actor (string), to = followers }`, HTTP-signed by the old actor, to every remote friendship actor, a Mastodon follower included. The main actor serves `alsoKnownAs`, and the old actor serves `movedTo` (Fedify's `successor`).
+- What Draille sends (checked by the scenario on the wire): `Move { actor = object = old actor, target = main actor (string), to = followers }`, HTTP-signed by the old actor, to every remote friendship actor, a Mastodon follower included. The main actor serves `alsoKnownAs`, and the old actor serves `movedTo` (Fedify's `successor`).
 - Result: **compatible**. A Mastodon account that followed the old account will follow the main one. On the main server that `Follow` is an ordinary friend request (pending), unless the import listed that actor (§16, see #2020). Not checked: Misskey, Pixelfed, and a live Mastodon instance (none available on this homelab; the fake server checks only the shape and the delivery).

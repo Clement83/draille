@@ -55,7 +55,7 @@ The outing is a **past, private (`invite`), one-person** outing (the token's acc
 
 ### Outing from another server (#1775)
 
-An outing organised on another singletrack server that my account joined ("yes" / "maybe", not refused by the organiser) is listed with `role: "guest"` and an extra `remote: { domain }`; its `id` is the id of the local copy and works as `ref` on the routes above. Its detail comes from the cached copy: `webPath` = `/sorties/distante/<id>`, `participants` = `[]` (only `yesCount`), `track` may be `null`, no `slug`.
+An outing organised on another Draille server that my account joined ("yes" / "maybe", not refused by the organiser) is listed with `role: "guest"` and an extra `remote: { domain }`; its `id` is the id of the local copy and works as `ref` on the routes above. Its detail comes from the cached copy: `webPath` = `/sorties/distante/<id>`, `participants` = `[]` (only `yesCount`), `track` may be `null`, no `slug`.
 
 The ridden track is kept on **my** server (whole) and sent to the organiser's server, first and last 300 m hidden (docs/federation.md §12). `POST` answers `201 { ok, id, federated }`:
 

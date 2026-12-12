@@ -1,4 +1,4 @@
-# singletrack design system
+# Draille design system
 
 Mountain-bike rides with friends: **clean, calm, and designed for the phone you pull out of your pocket at the car park.**
 This guide applies the **interface charter** of `AGENTS.md` (which is authoritative). Living visual reference: **`/styleguide`** (`http://192.0.2.10:3700/styleguide`).
@@ -22,12 +22,12 @@ design/tokens.json  ──npm run tokens──▶  src/app/styles/tokens.css  �
 
 - **Change a colour**: change its value in `tokens.json`, `npm run tokens`, rebuild. The whole app follows, no component to touch.
 - **Add a theme**: add an entry to `themes` (`id`, `name`, `scheme`, optionally `extends`) and its values in `color[].value.<id>`. With `extends: "light"`, only what changes is declared. The theme shows up on its own in the switcher (`ThemeSwitcher`).
-- **Only two themes** (#1396): **light** (near-white neutrals, white cards, ink text, indigo accent `#4f46e5`) and **dark** (deep neutrals `#0b0c0e` / `#141518`, text `#ececee`, light indigo `#a5a6ff` with dark text) — Singletrack charter (#1645). The `extends` mechanism stays available for a future theme.
+- **Only two themes** (#1396): **light** (near-white neutrals, white cards, ink text, indigo accent `#4f46e5`) and **dark** (deep neutrals `#0b0c0e` / `#141518`, text `#ececee`, light indigo `#a5a6ff` with dark text) — Draille charter (#1645). The `extends` mechanism stays available for a future theme.
 - Light / dark / system theme: `next-themes` (`data-theme` attribute), choice remembered in the browser.
 
 ### Charters (#1624)
 
-A second axis, **independent of light/dark**: the *charter* (`chartes` in `tokens.json`) carries radii, fonts, shadows, colours and glass surfaces. The base charter (**Singletrack**, #1645, id `classique` kept for existing accounts) sits on `:root`. Another charter only declares what changes: `"chartes": { "<id>": value }` on a token (plain value, or `{light, dark}` for colours and shadows; type: partial fields), `extends` to inherit from another charter.
+A second axis, **independent of light/dark**: the *charter* (`chartes` in `tokens.json`) carries radii, fonts, shadows, colours and glass surfaces. The base charter (**Draille**, #1645, id `classique` kept for existing accounts) sits on `:root`. Another charter only declares what changes: `"chartes": { "<id>": value }` on a token (plain value, or `{light, dark}` for colours and shadows; type: partial fields), `extends` to inherit from another charter.
 
 - Generation: `[data-charte='x'][data-theme='light|dark']` (and the JS-free `prefers-color-scheme` fallback), only the variables that differ from the base charter. Tailwind already reads `--radius-*`, `--font-*`, `--text-*`, `--elevation-*`: no component knows about the charter.
 - New tokens: `surface-glass` (+ `-foreground`), `glass-opacity`, `glass-blur` (`backdrop-filter` value: `none` or `blur(16px)`), `border-width` (variable only), `display` and `mono` fonts.
@@ -43,7 +43,7 @@ A second axis, **independent of light/dark**: the *charter* (`chartes` in `token
 - **No hard-coded colour** (ESLint, `src/**`): hex values, `rgb()`/`hsl()`/`oklch()`…, `bg-[#…]` and Tailwind palette colours are forbidden. Also checked in `.css` files (except `tokens.css`). Only exception: `style={{ background: 'var(--token)' }}`.
 - For MapLibre (which does not read CSS variables): read the value at runtime, `getComputedStyle(document.documentElement).getPropertyValue('--diff-red')`, and read it again when the theme changes. Map settings live in `--map-*`.
 
-## Principles — Singletrack charter (#1645)
+## Principles — Draille charter (#1645)
 
 A direction inspired by the best around (Apple HIG for materials and type, Linear/Vercel/Stripe for density and details, Komoot/Strava/Maps for the map), without copying their identity:
 

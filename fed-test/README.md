@@ -1,6 +1,6 @@
 # Federation test instances
 
-Two throwaway singletrack instances (`fed1`, `fed2`) to test federation between servers by hand (#1814):
+Two throwaway Draille instances (`fed1`, `fed2`) to test federation between servers by hand (#1814):
 friends across servers, outings, joins, ridden tracks. They run the published images, each with its own database
 and secrets, and share one BRouter that reads the main instance's tiles.
 
