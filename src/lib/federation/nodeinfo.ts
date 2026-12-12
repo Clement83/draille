@@ -1,7 +1,7 @@
 import { getNodeInfo } from '@fedify/fedify';
 
 /**
- * Features announced by other singletrack servers in their NodeInfo (`metadata.features`): checked before sending them
+ * Features announced by other Draille servers in their NodeInfo (`metadata.features`): checked before sending them
  * something they may not understand (#1775 ridden tracks, #1822 joining from a link).
  */
 
@@ -22,9 +22,22 @@ export async function readBounded(res: Response, max: number): Promise<string | 
   return Buffer.concat(chunks).toString('utf8');
 }
 
+/**
+ * The product was renamed Singletrack → Draille: we send `draille:*` names and still accept the old `singletrack:*` ones
+ * (a peer on an older version only knows those).
+ */
+export const NAME_PREFIX = 'draille:';
+export const LEGACY_NAME_PREFIX = 'singletrack:';
+
+/** `draille:x` → `singletrack:x` (the name an older peer uses); anything else is returned unchanged. */
+export const legacyName = (name: string): string => (name.startsWith(NAME_PREFIX) ? LEGACY_NAME_PREFIX + name.slice(NAME_PREFIX.length) : name);
+
+/** Does a received name match `wanted`, under its current or its legacy spelling? */
+export const isNamed = (received: string | null | undefined, wanted: string): boolean => !!received && (received === wanted || received === legacyName(wanted));
+
 export function announcesFeature(nodeInfo: unknown, feature: string): boolean {
   const features = (nodeInfo as { metadata?: { features?: unknown } } | null | undefined)?.metadata?.features;
-  return Array.isArray(features) && features.includes(feature);
+  return Array.isArray(features) && (features.includes(feature) || features.includes(legacyName(feature)));
 }
 
 /** Development only (`FEDERATION_DEV_HTTP=1`): `/.well-known/nodeinfo` then the 2.x document, bounded reads, no redirect. */

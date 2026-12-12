@@ -15,7 +15,7 @@ import { originOf, serverAnnounces } from './nodeinfo';
  * The claim is consumed only by an accepted answer. The plain `/i/<token>` link never leaves this server.
  */
 
-export const JOIN_LINK_FEATURE = 'singletrack:join-link';
+export const JOIN_LINK_FEATURE = 'draille:join-link';
 export const CLAIM_TTL_MS = 15 * 60_000;
 export type ClaimKind = 'personal' | 'group';
 export type ClaimRow = typeof outingClaim.$inferSelect;

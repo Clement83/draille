@@ -10,7 +10,7 @@ import { translatorFor } from '@/i18n/server';
 describe('mail de connexion dans la langue du destinataire', () => {
   it('anglais : objet, texte, HTML et pièce jointe', async () => {
     const m = await signInCodeMail('a@b.fr', '123456', 'https://x/login/lien#e=a&c=1', 10, 'en');
-    expect(m.subject).toBe('123456 — your Singletrack code');
+    expect(m.subject).toBe('123456 — your Draille code');
     expect(m.html).toContain('<html lang="en">');
     expect(m.html).toContain('Sign me in');
     expect(m.text).toContain('valid for 10 minutes');
@@ -18,7 +18,7 @@ describe('mail de connexion dans la langue du destinataire', () => {
   });
   it('langue inconnue → français', async () => {
     const m = await signInCodeMail('a@b.fr', '123456', 'https://x', 10, 'de');
-    expect(m.subject).toBe('123456 — ton code Singletrack');
+    expect(m.subject).toBe('123456 — ton code Draille');
     expect(m.html).toContain('<html lang="fr">');
   });
   it('langue du compte, sinon cookie, sinon navigateur, sinon français', () => {

@@ -202,8 +202,8 @@ async function rides(db1: import('../src/db').Db, aliceId: string) {
     ni = r.ok ? await r.json() : null;
     if (!ni?.metadata) await sleep(1500);
   }
-  if (!ni?.metadata?.features?.includes('singletrack:rides')) fail(`NodeInfo does not announce singletrack:rides: ${JSON.stringify(ni)}`);
-  console.log('OK NodeInfo announces singletrack:rides');
+  if (!ni?.metadata?.features?.includes('draille:rides')) fail(`NodeInfo does not announce draille:rides: ${JSON.stringify(ni)}`);
+  console.log('OK NodeInfo announces draille:rides');
 
   // Create.
   const first = await send('POST', gpxLine(3, 6.1));

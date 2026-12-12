@@ -313,7 +313,7 @@ async function main() {
   if (sp.status !== 202) fail(`friend request to the Mastodon account: ${sp.status} ${JSON.stringify(sp.json)}`);
   const follow = await poll('Follow not received by the Mastodon server', () => spyInbox.find((h) => h.json.type === 'Follow'));
   if (follow.json.object !== spyActor) fail(`Follow to the wrong actor: ${follow.body}`);
-  if (follow.body.includes('dup-id')) fail('dup-id sent to a server that does not announce singletrack:dup-id');
+  if (follow.body.includes('dup-id')) fail('dup-id sent to a server that does not announce draille:dup-id');
   ok('friends: Paul (B) accepted; Follow to the Mastodon server carries no dup-id');
 
   // ── 3. B chosen as main account: alias on B (emailed code replaced by a known one in the database) ──
@@ -419,7 +419,7 @@ async function main() {
   if (leak) fail(`email in a federated exchange: ${leak.via} ${leak.method} ${leak.url}`);
   const spyLeak = spyInbox.find((h) => `${h.headers} ${h.body}`.toLowerCase().includes(EMAIL_DOMAIN));
   if (spyLeak) fail(`email sent to the Mastodon server: ${spyLeak.body}`);
-  if (!hits.some((h) => h.reqBody.includes('singletrack:dup-id') && h.reqBody.includes(dupA))) fail('dup-id never seen between A and B (check would prove nothing)');
+  if (!hits.some((h) => h.reqBody.includes('draille:dup-id') && h.reqBody.includes(dupA))) fail('dup-id never seen between A and B (check would prove nothing)');
   if (!hits.some((h) => h.url.startsWith('/ap/export/mia/media/'))) fail('no media download recorded');
   if (gaps.length) console.log(`Known gaps still open: ${[...new Set(gaps)].join(', ')}`);
   console.log(`OK no email in ${hits.length} server-to-server exchanges (incl. export pages) nor in ${spyInbox.length} deliveries to the Mastodon server`);

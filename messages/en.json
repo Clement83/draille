@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Singletrack",
+    "appName": "Draille",
     "appDescription": "Mountain bike rides in the Var",
     "cancel": "Cancel",
     "language": "Language",
@@ -444,7 +444,7 @@
     "icsCancelled": "Ride cancelled",
     "ogDescription": "{date} · {km} km · Meeting point: {meeting}",
     "ogInvite": "Invitation to a mountain bike ride",
-    "feedName": "MTB rides (Singletrack)",
+    "feedName": "MTB rides (Draille)",
     "subscribeTitle": "Follow in my calendar",
     "subscribeGoogle": "Google Calendar",
     "subscribeApple": "iPhone Calendar",
@@ -535,7 +535,7 @@
     }
   },
   "guest": {
-    "metaTitle": "Invitation — singletrack",
+    "metaTitle": "Invitation — Draille",
     "cancelled": "This ride is cancelled.",
     "meeting": "Meeting point: {place}",
     "directions": "Directions",
@@ -547,7 +547,7 @@
     "participants": "Riders"
   },
   "join": {
-    "metaTitle": "Join — singletrack",
+    "metaTitle": "Join — Draille",
     "closed": "This ride no longer takes answers.",
     "name": "Your first name",
     "nameHint": "You’ll get a personal link. Keep it to change your answer later.",
@@ -567,7 +567,7 @@
     "untitled": "Untitled",
     "continueDraft": "Continue the draft",
     "notFound": "Route not found",
-    "metaTitle": "{name} — singletrack",
+    "metaTitle": "{name} — Draille",
     "back": "The map",
     "official": "Official route",
     "loop": "Loop",
@@ -606,7 +606,7 @@
     }
   },
   "outingPage": {
-    "metaTitle": "My ride — singletrack",
+    "metaTitle": "My ride — Draille",
     "back": "My rides",
     "track": "Route: <link>{name}</link> · {km} (frozen on {date})",
     "trackFrozen": "Route: {name} · {km} (frozen on {date})",
@@ -653,14 +653,14 @@
       "qrHint": "On your phone? Scan this QR code:",
       "qrAlt": "Sign-in QR code",
       "validity": "The code is valid for {minutes} minutes. If you didn’t ask for it, ignore this email: nobody can sign in without this code.",
-      "subject": "{otp} — your Singletrack code",
-      "text": "Your Singletrack sign-in code: {otp}\n\nOr click this link:\n{url}\n\nThe code is valid for {minutes} minutes. If you didn’t ask for it, ignore this email.",
+      "subject": "{otp} — your Draille code",
+      "text": "Your Draille sign-in code: {otp}\n\nOr click this link:\n{url}\n\nThe code is valid for {minutes} minutes. If you didn’t ask for it, ignore this email.",
       "qrFile": "sign-in.png"
     },
-    "moveCode": {"intro":"Code to move this account to {address}:","validity":"The code is valid for {minutes} minutes. If you didn’t ask for it, ignore this email: nothing changes without it.","subject":"{code} — move your account","text":"Code to move this Singletrack account to {address}: {code}\n\nThe code is valid for {minutes} minutes. If you didn’t ask for it, ignore this email."},
-    "deleteCode": {"intro":"Code to delete your Singletrack account:","validity":"The code is valid for {minutes} minutes. If you didn’t ask for it, ignore this email: nothing is deleted without it.","subject":"{code} — delete your account","text":"Code to delete your Singletrack account: {code}\n\nThe code is valid for {minutes} minutes. If you didn’t ask for it, ignore this email."},
-    "duplicate": {"intro": "You seem to have another Singletrack account: {address}. Do you want to link the two?", "action": "Choose your main account", "note": "Nothing changes without codes sent to this address. If it isn’t you, ignore this email.", "subject": "You may have two Singletrack accounts", "text": "You seem to have another Singletrack account: {address}.\n\nChoose your main account: {url}\n\nNothing changes without codes sent to this address."},
-    "aliasCode": {"intro":"Code to declare {address} as your old account:","validity":"The code is valid for {minutes} minutes. If you didn’t ask for it, ignore this email: nothing changes without it.","subject":"{code} — declare your old account","text":"Code to declare {address} as your old Singletrack account: {code}\n\nThe code is valid for {minutes} minutes. If you didn’t ask for it, ignore this email."},
+    "moveCode": {"intro":"Code to move this account to {address}:","validity":"The code is valid for {minutes} minutes. If you didn’t ask for it, ignore this email: nothing changes without it.","subject":"{code} — move your account","text":"Code to move this Draille account to {address}: {code}\n\nThe code is valid for {minutes} minutes. If you didn’t ask for it, ignore this email."},
+    "deleteCode": {"intro":"Code to delete your Draille account:","validity":"The code is valid for {minutes} minutes. If you didn’t ask for it, ignore this email: nothing is deleted without it.","subject":"{code} — delete your account","text":"Code to delete your Draille account: {code}\n\nThe code is valid for {minutes} minutes. If you didn’t ask for it, ignore this email."},
+    "duplicate": {"intro": "You seem to have another Draille account: {address}. Do you want to link the two?", "action": "Choose your main account", "note": "Nothing changes without codes sent to this address. If it isn’t you, ignore this email.", "subject": "You may have two Draille accounts", "text": "You seem to have another Draille account: {address}.\n\nChoose your main account: {url}\n\nNothing changes without codes sent to this address."},
+    "aliasCode": {"intro":"Code to declare {address} as your old account:","validity":"The code is valid for {minutes} minutes. If you didn’t ask for it, ignore this email: nothing changes without it.","subject":"{code} — declare your old account","text":"Code to declare {address} as your old Draille account: {code}\n\nThe code is valid for {minutes} minutes. If you didn’t ask for it, ignore this email."},
     "friendInvite": {"intro":"{inviter} invited you to a mountain bike ride:","button":"See the ride","hint":"The link is personal: open it to answer “GO”, “maybe” or “no”.","subject":"{inviter} invited you: {title}","text":"{inviter} invited you to a mountain bike ride.\n\n{title}\n{date}\n\nSee the ride and answer:\n{url}"},
     "outingCancelled": {"intro":"{who} deleted a ride you were part of:","button":"See the ride","subject":"Ride deleted: {title}","text":"{who} deleted a ride you were part of.\n\n{title}\n{date}\n\n{url}"},
     "outingTransferred": {"intro":"{who} is handing you the organization of a ride:","button":"Manage the ride","subject":"You now organize: {title}","text":"{who} is handing you the organization of this ride.\n\n{title}\n{date}\n\nManage it:\n{url}"}
@@ -668,7 +668,7 @@
   "accountDuplicates": {"title": "Duplicate accounts", "summary": "Possible duplicate account detected on: {servers}.", "detected": "Detected {date}", "state": {"new": "To check", "refused": "Not me", "linked": "Linked"}, "link": "Link accounts", "notMe": "It’s not me", "undo": "Undo"},
   "duplicateBanner": {"text": "You also have an account {address}. Link the two?", "link": "Link", "notMe": "It’s not me", "close": "Close"},
   "duplicateChoice": {"title": "Which one becomes your real account?", "intro": "Pick the account you want to keep as your main one. The other one is moved to it, and your friends follow.", "server": "Server: {server}", "thisServer": "this one", "created": "created {date}", "counts": "{tracks, plural, one {# track} other {# tracks}} · {outings, plural, one {# ride} other {# rides}}", "detected": "detected {date}", "keep": "Keep this one", "chosen": "Main account ✓", "aliasHere": "Here: declare {address} as your old account (below).", "moveThere": "On the other server: move {address} to this account.", "aliasThere": "On the other server: declare {address} as your old account.", "moveHere": "Here: move this account to {address} (below).", "openThere": "Open {server}", "codes": "Nothing is linked without the codes sent to your email."},
-  "adminDuplicates": {"metaTitle": "Duplicate accounts · Singletrack", "title": "Duplicate accounts", "back": "Back", "none": "No duplicate detected.", "badge": "Duplicate detected", "servers": "Servers: {servers}", "state": {"new": "To check", "refused": "Refused", "linked": "Linked"}},
+  "adminDuplicates": {"metaTitle": "Duplicate accounts · Draille", "title": "Duplicate accounts", "back": "Back", "none": "No duplicate detected.", "badge": "Duplicate detected", "servers": "Servers: {servers}", "state": {"new": "To check", "refused": "Refused", "linked": "Linked"}},
   "accountDelete": {"title":"Delete my account","open":"Delete my account","what":"Your non-public tracks, ridden tracks, photos, videos, friends and devices are erased for good. Upcoming rides you organise are cancelled. Past rides shared with others stay, without you.","sendCode":"Email me a code","codeSent":"Code sent to your email.","code":"Code received by email","confirm":"Delete my account for good","cancel":"Cancel","upcoming":"{n, plural, one {# upcoming ride will be cancelled:} other {# upcoming rides will be cancelled:}}","coorganized":"co-organised"},
   "accountOptions": {"title":"Options","back":"My rides"},
   "accountMerge": {"title":"Merge accounts","step1":"Step 1 · Declare your old account","intro":"Your old account is on another server.","address":"Old account address","placeholder":"paul@old.example.org","send":"Send me a code","code":"Code received by email","confirm":"Confirm","codeSent":"Code sent to your email.","added":"Old account declared.","removed":"Alias removed.","remove":"Remove {address}","none":"No old account declared yet.","list":"Declared accounts","disabled":"Federation is turned off on this server.","back":"My rides","step2":"Step 2 · Move this account","moveIntro":"Do this on your old account. Type the address of your main account (it must already list this account as its old account). Your friends on other servers follow you; this account then becomes read-only.","moveAddress":"Main account address","moveSend":"Send me a code","moveConfirm":"Move this account","moveCodeSent":"Code sent to your email.","moved":"Account moved.","movedTo":"This account has moved to {address}.","cancelMove":"Cancel the move","moveCancelled":"Move cancelled.","cooldown":"Another move is possible from {date}.","banner":"This account has moved to {address}. It is read-only.","bannerAction":"Manage","step3":"Step 3 · Import my data","importIntro":"Do this on your main account, once the old account has moved. Your tracks, past outings with their photos and videos, and ridden tracks are copied here; you can run it again without creating duplicates.","importStart":"Import my data","importResume":"Resume the import","importAgain":"Run the import again","importRunning":"Importing…","importDone":"Import finished.","importFrom":"From {address}","importTracks":"Tracks","importRides":"Ridden tracks","importOutings":"Past outings","importMedia":"Photos and videos","importResponses":"Answers to upcoming outings","importCount":"{done} of {total}","importSkipped":"{n, plural, one {# already here} other {# already here}}","importFailedCount":"{n, plural, one {# failed} other {# failed}}","importStarted":"Import started.","cleanupLabel":"Old account","cleanupMain":"Everything is recovered from {address}. Delete the old account?","cleanupOld":"Everything is recovered on {address}. Delete this account?","cleanupUpcoming":"{n, plural, one {# upcoming ride will be cancelled.} other {# upcoming rides will be cancelled.}}","cleanupDelete":"Delete","cleanupKeep":"Keep the redirect"},
@@ -738,7 +738,7 @@
     "offlineTitle": "Offline",
     "offlineHint": "Regions served to the companion app (map and BRouter segments)",
     "offline": {
-      "metaTitle": "Offline packs · Singletrack",
+      "metaTitle": "Offline packs · Draille",
       "title": "Offline packs",
       "switchTitle": "Master switch",
       "envOff": "OFFLINE_PACKS_ENABLED is not set to on in the environment: nothing is served.",
@@ -794,7 +794,7 @@
     "blockBody": "This person ({domain}) will no longer be able to send you friend requests or invitations, and their outings disappear from your list.",
     "blockedTitle": "Blocked accounts",
     "admin": {
-      "metaTitle": "Federation administration · Singletrack",
+      "metaTitle": "Federation administration · Draille",
       "title": "Federation",
       "blocksTitle": "Blocked servers",
       "domain": "Domain to block",
@@ -917,7 +917,7 @@
   },
   "nav": {
     "main": "Main navigation",
-    "home": "Singletrack — map",
+    "home": "Draille — map",
     "map": "Map",
     "outings": "Rides"
   },
@@ -1164,7 +1164,7 @@
   },
   "importer": {
     "visibilityHint": "An imported file is often a ride that starts from your home: it stays private by default.",
-    "metaTitle": "Import a track · Singletrack",
+    "metaTitle": "Import a track · Draille",
     "title": "Import a route",
     "subtitle": "Drop a GPX, KML or KMZ file, we’ll handle the rest.",
     "drop": "Drop your .gpx, .kml or .kmz files here",
@@ -1201,19 +1201,19 @@
     "tabs": { "label": "Profile sections", "profil": "Profile", "copains": "Friends", "apps": "Apps" }
   },
   "pages": {
-    "options": "Options · Singletrack",
-    "merge": "Merge accounts · Singletrack",
-    "newTrack": "New route · Singletrack",
-    "editor": "Editor · Singletrack",
-    "outings": "My rides · Singletrack",
-    "newOuting": "New ride · Singletrack",
-    "editOuting": "Edit the ride · Singletrack",
-    "duplicateOuting": "Duplicate the ride · Singletrack",
+    "options": "Options · Draille",
+    "merge": "Merge accounts · Draille",
+    "newTrack": "New route · Draille",
+    "editor": "Editor · Draille",
+    "outings": "My rides · Draille",
+    "newOuting": "New ride · Draille",
+    "editOuting": "Edit the ride · Draille",
+    "duplicateOuting": "Duplicate the ride · Draille",
     "contacts": "My buddies",
-    "history": "Our rides · Singletrack",
-    "friends": "My friends · Singletrack",
-    "profile": "Profile · Singletrack",
-    "myProfile": "My profile · Singletrack"
+    "history": "Our rides · Draille",
+    "friends": "My friends · Draille",
+    "profile": "Profile · Draille",
+    "myProfile": "My profile · Draille"
   },
   "comments": {
     "title": "Discussion",
@@ -1391,11 +1391,11 @@
     "outgoing": "Requests sent",
     "empty": "No friends yet. Ask someone by email, or send them a link.",
     "emailLabel": "Your friend’s email",
-    "emailHint": "They need to already have a Singletrack account.",
+    "emailHint": "They need to already have a Draille account.",
     "ask": "Send friend request",
     "createLink": "Send an invitation link",
     "requestSent": "Request sent (if that account exists).",
-    "shareText": "Join me on Singletrack to plan our MTB rides:",
+    "shareText": "Join me on Draille to plan our MTB rides:",
     "linkCopied": "Link copied, it only works once.",
     "unnamed": "No name",
     "accept": "Accept",
@@ -1413,7 +1413,7 @@
     "remoteHint": "Like paul@vtt.chezpaul.fr.",
     "remoteHintMine": "Like paul@vtt.chezpaul.fr. Your address: {address}",
     "remoteBadge": "other server · {domain}",
-    "remoteBadgeHint": "This buddy has an account on another Singletrack server.",
+    "remoteBadgeHint": "This buddy has an account on another Draille server.",
     "remoteProfile": "See their profile on {domain}",
     "inviteGone": "This link is no longer valid. Ask your friend for a new one."
   },
@@ -1514,8 +1514,8 @@
   },
   "remoteJoin": {
     "trigger": "Join with my account",
-    "triggerAfter": "Add to my singletrack account",
-    "title": "My singletrack server",
+    "triggerAfter": "Add to my Draille account",
+    "title": "My Draille server",
     "close": "Close",
     "field": "Address",
     "placeholder": "me@server.example",

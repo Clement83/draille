@@ -90,7 +90,7 @@ describe('Fedify : identité (#1474)', () => {
     const idx = await (await get(`${ORIGIN}/.well-known/nodeinfo`, 'application/json')).json();
     expect(idx.links[0].href).toBe(`${ORIGIN}/nodeinfo/2.1`);
     const ni = await (await get(`${ORIGIN}/nodeinfo/2.1`, 'application/json')).json();
-    expect(ni.software.name).toBe('singletrack');
+    expect(ni.software.name).toBe('draille');
     // #1816: the real application version (package.json via APP_VERSION), never a hard-coded fallback.
     const { config: appConfig } = await import('@/lib/config');
     expect(ni.software.version).toBe(appConfig.version);
@@ -99,11 +99,11 @@ describe('Fedify : identité (#1474)', () => {
     expect(typeof ni.openRegistrations).toBe('boolean');
     // #1775: other singletrack servers send ridden tracks only to a server announcing it.
     const { announcesRides } = await import('@/lib/federation/rides');
-    expect(ni.metadata.features).toContain('singletrack:rides');
+    expect(ni.metadata.features).toContain('draille:rides');
     expect(announcesRides(ni)).toBe(true);
     expect(announcesRides({ metadata: {} })).toBe(false);
     // #1822: joining an outing from a link with an account on another server.
-    expect(ni.metadata.features).toContain('singletrack:join-link');
+    expect(ni.metadata.features).toContain('draille:join-link');
   });
   it('Event non public : 404 sans claim, servi avec un claim valide de cette sortie, adressé sans Public (#1822)', async () => {
     const { createClaim } = await import('@/lib/federation/claims');

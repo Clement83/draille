@@ -34,7 +34,7 @@ export async function signInCodeMail(to: string, otp: string, url: string, minut
   const html = `<!doctype html><html lang="${lang}"><body style="margin:0;background:${c('background')};font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;color:${c('foreground')}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 16px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:${c('card')};border-radius:12px;padding:28px 24px;border:1px solid ${c('border')}">
-<tr><td style="font-size:22px;font-weight:650;letter-spacing:-0.4px;padding-bottom:16px">Singletrack</td></tr>
+<tr><td style="font-size:22px;font-weight:650;letter-spacing:-0.4px;padding-bottom:16px">Draille</td></tr>
 <tr><td style="font-size:16px;line-height:1.5;padding-bottom:16px">${esc(t('mail.signIn.intro'))}</td></tr>
 <tr><td align="center" style="font-size:36px;font-weight:700;letter-spacing:8px;padding:8px 0 24px;font-variant-numeric:tabular-nums">${esc(otp)}</td></tr>
 <tr><td style="padding-bottom:24px"><a href="${href}" style="display:block;text-align:center;background:${c('primary')};color:${c('primary-foreground')};text-decoration:none;font-weight:560;font-size:16px;padding:14px 20px;border-radius:8px">${esc(t('mail.signIn.button'))}</a></td></tr>
@@ -60,7 +60,7 @@ export function friendInviteMail(
   const html = `<!doctype html><html lang="${lang}"><body style="margin:0;background:${c('background')};font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;color:${c('foreground')}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 16px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:${c('card')};border-radius:12px;padding:28px 24px;border:1px solid ${c('border')}">
-<tr><td style="font-size:22px;font-weight:650;letter-spacing:-0.4px;padding-bottom:16px">Singletrack</td></tr>
+<tr><td style="font-size:22px;font-weight:650;letter-spacing:-0.4px;padding-bottom:16px">Draille</td></tr>
 <tr><td style="font-size:16px;line-height:1.5;padding-bottom:8px">${esc(t('mail.friendInvite.intro', { inviter: d.inviter }))}</td></tr>
 <tr><td style="font-size:20px;font-weight:700;padding-bottom:4px">${esc(d.title)}</td></tr>
 <tr><td style="font-size:16px;color:${c('muted-foreground')};padding-bottom:24px">${esc(d.date)}</td></tr>
@@ -89,7 +89,7 @@ export function outingNoticeMail(
   const html = `<!doctype html><html lang="${lang}"><body style="margin:0;background:${c('background')};font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;color:${c('foreground')}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 16px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:${c('card')};border-radius:12px;padding:28px 24px;border:1px solid ${c('border')}">
-<tr><td style="font-size:22px;font-weight:650;letter-spacing:-0.4px;padding-bottom:16px">Singletrack</td></tr>
+<tr><td style="font-size:22px;font-weight:650;letter-spacing:-0.4px;padding-bottom:16px">Draille</td></tr>
 <tr><td style="font-size:16px;line-height:1.5;padding-bottom:8px">${esc(t(`${k}.intro`, { who: d.who }))}</td></tr>
 <tr><td style="font-size:20px;font-weight:700;padding-bottom:4px">${esc(d.title)}</td></tr>
 <tr><td style="font-size:16px;color:${c('muted-foreground')};padding-bottom:24px">${esc(d.date)}</td></tr>
@@ -115,7 +115,7 @@ export function duplicateMail(to: string, d: { address: string; url: string }, l
   const html = `<!doctype html><html lang="${lang}"><body style="margin:0;background:${c('background')};font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;color:${c('foreground')}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 16px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:${c('card')};border-radius:12px;padding:28px 24px;border:1px solid ${c('border')}">
-<tr><td style="font-size:22px;font-weight:650;letter-spacing:-0.4px;padding-bottom:16px">Singletrack</td></tr>
+<tr><td style="font-size:22px;font-weight:650;letter-spacing:-0.4px;padding-bottom:16px">Draille</td></tr>
 <tr><td style="font-size:16px;line-height:1.5;padding-bottom:16px">${esc(t('mail.duplicate.intro', { address: d.address }))}</td></tr>
 <tr><td style="padding-bottom:16px"><a href="${esc(d.url)}" style="display:inline-block;background:${c('primary')};color:${c('primary-foreground')};text-decoration:none;font-weight:600;padding:12px 20px;border-radius:6px">${esc(t('mail.duplicate.action'))}</a></td></tr>
 <tr><td style="font-size:14px;line-height:1.5;color:${c('muted-foreground')}">${esc(t('mail.duplicate.note'))}</td></tr>
@@ -132,7 +132,7 @@ function codeMail(k: 'aliasCode' | 'moveCode' | 'deleteCode', to: string, d: { c
   const html = `<!doctype html><html lang="${lang}"><body style="margin:0;background:${c('background')};font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;color:${c('foreground')}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 16px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:${c('card')};border-radius:12px;padding:28px 24px;border:1px solid ${c('border')}">
-<tr><td style="font-size:22px;font-weight:650;letter-spacing:-0.4px;padding-bottom:16px">Singletrack</td></tr>
+<tr><td style="font-size:22px;font-weight:650;letter-spacing:-0.4px;padding-bottom:16px">Draille</td></tr>
 <tr><td style="font-size:16px;line-height:1.5;padding-bottom:16px">${esc(t(`mail.${k}.intro`, { address: d.address }))}</td></tr>
 <tr><td align="center" style="font-size:36px;font-weight:700;letter-spacing:8px;padding:8px 0 24px;font-variant-numeric:tabular-nums">${esc(d.code)}</td></tr>
 <tr><td style="font-size:14px;line-height:1.5;color:${c('muted-foreground')}">${esc(t(`mail.${k}.validity`, { minutes: d.minutes }))}</td></tr>

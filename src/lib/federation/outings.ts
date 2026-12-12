@@ -16,6 +16,7 @@ import { DEFAULT_LOCALE, isLocale } from '@/i18n/config';
 import { countYes, isClosed } from '@/lib/outings/service';
 import { newInviteToken } from '@/lib/outings/tokens';
 import type { TrackSnapshot } from '@/lib/outings/snapshot';
+import { isNamed } from './nodeinfo';
 import { federationEnabled, publicOrigin } from './config';
 import { getFederation } from './index';
 import { getHandle, userIdByHandle } from './handle';
@@ -28,7 +29,7 @@ import { consumeClaim, readClaim } from './claims';
  * Outings across servers (#1476, docs/federation.md §5 "Outings" and §10). **The organiser's server remains the
  * reference** (answers, seats, status); the others keep a cached copy (`remote_outing`).
  *
- * - object: `Event` (`name`, `content`, `startTime`, `location` = `Place` lat/lon) + a `singletrack:outing` attachment
+ * - object: `Event` (`name`, `content`, `startTime`, `location` = `Place` lat/lon) + a `draille:outing` attachment
  *   (JSON in a `data:` URL) carrying what the ActivityStreams vocabulary lacks: frozen track (simplified GeoJSON, stats,
  *   attribution, licence), seats, level, e-bike, status, number of "I'm in";
  * - addressing: public = `Public`; friends = private `friends` collection (never enumerable); invitation only = **only**
@@ -103,7 +104,7 @@ export const organizerOf = (o: Pick<OutingRow, 'ownerId' | 'createdBy'>) => o.ow
 
 const MAX_EXT_BYTES = 600_000;
 const DATA_PREFIX = 'data:application/json;base64,';
-export const EXT_NAME = 'singletrack:outing';
+export const EXT_NAME = 'draille:outing'; // `singletrack:outing` (older servers) is still read
 
 /** Track for delivery: without the slug (the organiser's secret link `/t/<uuid>`), simplified further if the payload is large. */
 function exportExt(ext: OutingExt): string {
@@ -168,7 +169,7 @@ function sanitizeTrack(raw: unknown): TrackSnapshot | null {
   };
 }
 
-/** Reads the `singletrack:outing` extension; values outside the enumerations fall back to the default, nothing is run or followed. */
+/** Reads the `draille:outing` (or legacy `singletrack:outing`) extension; values outside the enumerations fall back to the default, nothing is run or followed. */
 export function parseExt(href: string | null | undefined): OutingExt | null {
   if (!href || !href.startsWith(DATA_PREFIX) || href.length > MAX_EXT_BYTES * 1.4) return null;
   let raw: Record<string, unknown>;
@@ -200,7 +201,7 @@ export async function parseEvent(ev: Event): Promise<EventData | null> {
   if (typeof lat !== 'number' || typeof lon !== 'number' || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
   let ext: OutingExt | null = null;
   for await (const a of ev.getAttachments()) {
-    if (a instanceof Document && a.name?.toString() === EXT_NAME) { ext = parseExt(a.url instanceof URL ? a.url.href : a.url?.href?.href); break; }
+    if (a instanceof Document && isNamed(a.name?.toString(), EXT_NAME)) { ext = parseExt(a.url instanceof URL ? a.url.href : a.url?.href?.href); break; }
   }
   return {
     objectUrl: id, actorUrl: actor, title, description: str(ev.content?.toString(), 2000),

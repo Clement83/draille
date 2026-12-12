@@ -5,7 +5,7 @@ import { CharteSwitcher } from '@/components/charte-switcher';
 import { ComponentDemos } from './demos';
 import { ConcentricDemo, MaterialsDemo, StatesDemo, ThemePair } from './foundations';
 
-export const metadata: Metadata = { title: 'Styleguide · Singletrack', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Styleguide · Draille', robots: { index: false, follow: false } };
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
@@ -24,7 +24,7 @@ export default function StyleguidePage() {
     <main className="mx-auto flex max-w-3xl flex-col gap-10 px-gutter py-8 lg:px-gutter-lg">
       <header className="flex flex-col gap-3">
         <p className="text-label text-muted-foreground uppercase">Design system</p>
-        <h1 className="text-display">singletrack</h1>
+        <h1 className="text-display">Draille</h1>
         <p className="text-muted-foreground">
           Source unique : <code className="text-small">design/tokens.json</code>, puis <code className="text-small">npm run tokens</code>.
         </p>
@@ -32,7 +32,7 @@ export default function StyleguidePage() {
         <CharteSwitcher />
       </header>
 
-      <Section id="charte" title="Charte Singletrack">
+      <Section id="charte" title="Charte Draille">
         <p className="text-muted-foreground">
           Neutres raffinés, un seul accent, contours fins, ombres en couches, verre seulement au-dessus de la carte. Principes : <code className="text-small">design/README.md</code>.
         </p>

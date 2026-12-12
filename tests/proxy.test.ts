@@ -81,7 +81,7 @@ describe('proxy (#1482)', () => {
       vi.stubEnv('FEDERATION_DB', ':memory:');
       const res = await proxy(new NextRequest('http://localhost/nodeinfo/2.1', { headers: { accept: 'application/json' } }));
       expect(res.status).toBe(200);
-      expect(((await res.json()) as { metadata: { features: string[] } }).metadata.features).toContain('singletrack:rides');
+      expect(((await res.json()) as { metadata: { features: string[] } }).metadata.features).toContain('draille:rides');
       vi.unstubAllEnvs();
     });
   });

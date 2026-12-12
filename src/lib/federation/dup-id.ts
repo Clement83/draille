@@ -6,17 +6,17 @@ import { accountDuplicate, remoteActor, remoteActorDupId, user } from '@/db/sche
 import { federationEnabled } from './config';
 import { userIdByHandle } from './handle';
 import { isDomainBlocked } from './moderation';
-import { serverAnnounces } from './nodeinfo';
+import { isNamed, serverAnnounces } from './nodeinfo';
 import { notifyDuplicate } from './duplicate-notify';
 
 /**
  * Duplicate-account detection (#1966, epic #1887, docs/account-merge.md §3): every account has an id computed from its normalised
  * email, identical on every singletrack server, shared **instead of** the email, only with servers announcing
- * `singletrack:dup-id` in NodeInfo. A match is a proposal, never proof.
+ * `draille:dup-id` in NodeInfo. A match is a proposal, never proof.
  */
-export const DUP_ID_FEATURE = 'singletrack:dup-id';
+export const DUP_ID_FEATURE = 'draille:dup-id';
 /** Name of the `PropertyValue` attached to activities. */
-export const DUP_ID_PROPERTY = 'singletrack:dup-id';
+export const DUP_ID_PROPERTY = 'draille:dup-id';
 /** Fixed salt and scrypt parameters: part of the protocol (changing them breaks matching between servers; bump the `v1`). */
 const SALT = 'singletrack:dup-id:v1';
 const PARAMS: ScryptOptions = { N: 1 << 15, r: 8, p: 1, maxmem: 128 * 1024 * 1024 };
@@ -76,7 +76,7 @@ export function onRemoteDupId(db: Db, actorUrl: string, dupId: string): number {
 /** Reads the id among an activity's attachments. */
 export async function readDupId(attachments: AsyncIterable<unknown>): Promise<string | null> {
   for await (const a of attachments) {
-    if (a instanceof PropertyValue && a.name?.toString() === DUP_ID_PROPERTY) return a.value?.toString() ?? null;
+    if (a instanceof PropertyValue && isNamed(a.name?.toString(), DUP_ID_PROPERTY)) return a.value?.toString() ?? null;
   }
   return null;
 }

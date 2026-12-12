@@ -18,6 +18,7 @@ import { onMove } from './move-receive';
 import { onCoorganizerDelete, onCoorganizerInvite, onCoorganizerUpdate } from './coorganizer';
 import { onAccept, onActorDeleted, onFollow, onReject, onUndoFollow } from './friends';
 import { buildEvent, eventForReader, localOutingId, onDeleteEvent, onEvent, onJoinResult, onRemoteResponse, parseEvent } from './outings';
+import { legacyName } from './nodeinfo';
 import { DUP_ID_FEATURE, onRemoteDupId, readDupId } from './dup-id';
 import { JOIN_LINK_FEATURE, pruneClaims } from './claims';
 import { EXPORT_FEATURE } from './export';
@@ -247,13 +248,14 @@ export function buildFederation(opts: { dbFile?: string; origin?: string; allowP
     .on(Activity, async (ctx, activity) => { await cacheActor(ctx, activity); });
 
   federation.setNodeInfoDispatcher('/nodeinfo/2.1', async () => ({
-    software: { name: 'singletrack', version: appConfig.version, repository: process.env.SOURCE_URL ? new URL(process.env.SOURCE_URL) : undefined },
+    software: { name: 'draille', version: appConfig.version, repository: process.env.SOURCE_URL ? new URL(process.env.SOURCE_URL) : undefined },
     protocols: ['activitypub'],
     openRegistrations: process.env.AUTH_DISABLE_SIGNUP !== 'true',
     usage: { users: { total: db.select({ n: count() }).from(user).where(isNotNull(user.handle)).get()?.n ?? 0 }, localPosts: 0, localComments: 0 },
     // Features other singletrack servers check before sending something new (#1775: ridden tracks of remote participants;
     // #1822: joining an outing from a personal / group link with a claim; #1971: export of a moved account at /ap/export/<handle>).
-    metadata: { features: [RIDES_FEATURE, JOIN_LINK_FEATURE, DUP_ID_FEATURE, EXPORT_FEATURE] },
+    // Both spellings: servers on an older version only look for the `singletrack:*` names.
+    metadata: { features: [RIDES_FEATURE, JOIN_LINK_FEATURE, DUP_ID_FEATURE, EXPORT_FEATURE].flatMap((f) => [f, legacyName(f)]) },
   }));
 
   pruneRemoteOutings(db); // expired copies (#1477)

@@ -16,7 +16,7 @@ export const sendMail: Mailer = async (m) => {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      from: process.env.MAIL_FROM ?? 'Singletrack <no-reply@example.org>',
+      from: process.env.MAIL_FROM ?? 'Draille <no-reply@example.org>',
       to: [m.to],
       subject: m.subject,
       html: m.html,

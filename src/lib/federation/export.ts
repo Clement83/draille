@@ -16,13 +16,13 @@ import { publicOrigin } from './config';
  * Export endpoint of a moved account (#1971, epic #1887; docs/account-merge.md §4.2). The server of the main account pulls
  * everything the old account had, LOLA-style but authenticated by an HTTP signature of the `movedTo` actor: a manifest, then
  * paginated collections (`?after=<id>`, ordered by id, ≤ 100 items and ≤ 1 MB a page) and the media files (HTTP `Range`).
- * Open for 90 days after the move. Format `singletrack:export/1` (singletrack-only).
+ * Open for 90 days after the move. Format `draille:export/1` (Draille-only).
  *
  * Decision of the maintainer (2026-12-02, Q2): it is the same person, so past outings carry **every** participant's photos
  * and videos and their first names; never an email, never another participant's ridden track.
  */
-export const EXPORT_FORMAT = 'singletrack:export/1';
-export const EXPORT_FEATURE = 'singletrack:account-export';
+export const EXPORT_FORMAT = 'draille:export/1';
+export const EXPORT_FEATURE = 'draille:account-export';
 export const EXPORT_WINDOW_DAYS = 90;
 export const EXPORT_PAGE_ITEMS = 100;
 export const EXPORT_PAGE_BYTES = 1024 * 1024;
@@ -241,7 +241,7 @@ export function exportPage(db: Db, a: Extract<ExportAccess, { ok: true }>, c: Ex
   const more = page.length < items.length;
   const base = `${exportUrl(a.handle)}/${c}`;
   return {
-    format: EXPORT_FORMAT, type: 'singletrack:ExportPage', id: after ? `${base}?after=${encodeURIComponent(after)}` : base, collection: c, items: page,
+    format: EXPORT_FORMAT, type: 'draille:ExportPage', id: after ? `${base}?after=${encodeURIComponent(after)}` : base, collection: c, items: page,
     next: more ? `${base}?after=${encodeURIComponent(page[page.length - 1].id)}` : null,
   };
 }
@@ -262,7 +262,7 @@ export function exportManifest(db: Db, a: Extract<ExportAccess, { ok: true }>, n
     return [c, { count: items.length, bytes: json, ...(c === 'media' ? { fileBytes: files } : {}), first: `${base}/${c}` }];
   }));
   return {
-    format: EXPORT_FORMAT, type: 'singletrack:ExportManifest', id: base, actor: `${publicOrigin()}/ap/users/${a.handle}`, movedTo: a.movedTo,
+    format: EXPORT_FORMAT, type: 'draille:ExportManifest', id: base, actor: `${publicOrigin()}/ap/users/${a.handle}`, movedTo: a.movedTo,
     expiresAt: a.expiresAt.toISOString(), pageItems: EXPORT_PAGE_ITEMS, pageBytes: EXPORT_PAGE_BYTES, collections,
   };
 }

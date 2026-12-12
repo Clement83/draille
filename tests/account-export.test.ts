@@ -170,7 +170,7 @@ describe('collections', () => {
     mkOuting('o1');
     mkPhoto('o1', 'p1', 'u1', null, '12345');
     const m = exportManifest(db, access(), NOW);
-    expect(m).toMatchObject({ format: 'singletrack:export/1', actor: 'https://old.example/ap/users/alice', movedTo: NEW, expiresAt: '2027-02-28T10:00:00.000Z' });
+    expect(m).toMatchObject({ format: 'draille:export/1', actor: 'https://old.example/ap/users/alice', movedTo: NEW, expiresAt: '2027-02-28T10:00:00.000Z' });
     expect(m.collections.tracks).toMatchObject({ count: 1, first: 'https://old.example/ap/export/alice/tracks' });
     expect(m.collections.media).toMatchObject({ count: 1, fileBytes: 5 });
     expect(m.collections.tracks.bytes).toBeGreaterThan(0);
@@ -197,7 +197,7 @@ describe('HTTP', () => {
     const res = await h.manifest(new Request('https://old.example/ap/export/alice'), ctx({ handle: 'alice' }));
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toBe('no-store');
-    expect((await res.json()).format).toBe('singletrack:export/1');
+    expect((await res.json()).format).toBe('draille:export/1');
     expect((await h.page(new Request('https://old.example/ap/export/alice/tracks'), ctx({ handle: 'alice', collection: 'tracks' }))).status).toBe(200);
     expect((await h.page(new Request('https://old.example/ap/export/alice/emails'), ctx({ handle: 'alice', collection: 'emails' }))).status).toBe(404);
     expect((await h.manifest(new Request('https://old.example/ap/export/bob'), ctx({ handle: 'bob' }))).status).toBe(404);

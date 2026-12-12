@@ -74,7 +74,7 @@ export function offlineStyle(pmtilesUrl: string) {
   const V = 'protomaps';
   return {
     version: 8,
-    name: 'Singletrack offline',
+    name: 'Draille offline',
     sources: {
       [V]: { type: 'vector', url: `pmtiles://${pmtilesUrl}`, attribution: OFFLINE_ATTRIBUTION },
       dem: { type: 'raster-dem', encoding: 'terrarium', tileSize: 256, maxzoom: 15, tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'] },

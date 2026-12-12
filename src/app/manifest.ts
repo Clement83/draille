@@ -6,8 +6,8 @@ const light = (name: string) => tokens.color.find((c) => c.name === name)!.value
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Singletrack',
-    short_name: 'Singletrack',
+    name: 'Draille',
+    short_name: 'Draille',
     description: 'Sorties VTT',
     start_url: '/',
     scope: '/',

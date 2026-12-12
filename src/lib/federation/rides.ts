@@ -12,7 +12,7 @@ import { getFederation } from './index';
 import { getHandle } from './handle';
 import { getRemoteActor } from './remote-actors';
 import { isDomainBlocked, logRefusal } from './moderation';
-import { announcesFeature, readBounded, serverAnnounces } from './nodeinfo';
+import { announcesFeature, isNamed, readBounded, serverAnnounces } from './nodeinfo';
 import { listRemoteOutings, localOutingId, organizerOf, sanitizeGeometry } from './outings';
 
 /**
@@ -20,18 +20,18 @@ import { listRemoteOutings, localOutingId, organizerOf, sanitizeGeometry } from 
  * from another server keeps their track at home (`remote_ride`, whole) and sends the organiser's server a signed activity
  * tied to the `Event`:
  *
- * - `Create(Document)` / `Update(Document)` named `singletrack:ride`, `inReplyTo` = the `Event`, carrying the ride URL
+ * - `Create(Document)` / `Update(Document)` named `draille:ride` (legacy `singletrack:ride` accepted), `inReplyTo` = the `Event`, carrying the ride URL
  *   (`/ap/rides/<id>`) and the stats only (the activity stays far below the 256 KB inbox limit);
  * - the organiser's server reads the track itself with a **signed** GET of that URL (same host as the actor, bounded size);
  *   the participant's server serves it **only** to the organiser's actor, first and last 300 m already hidden (`trimEnds`);
  * - `Delete(Tombstone)` removes it;
  * - accepted only from an actor who has joined (live invitation of that remote actor, answered "yes" or "maybe");
  * - sent only if the organiser's server announces the feature in its NodeInfo (`metadata.features` holds
- *   `singletrack:rides`); otherwise the track stays here (`federated: 'unsupported'`).
+ *   `draille:rides`, or the legacy `singletrack:rides`); otherwise the track stays here (`federated: 'unsupported'`).
  */
 
-export const RIDES_FEATURE = 'singletrack:rides';
-export const RIDE_NAME = 'singletrack:ride';
+export const RIDES_FEATURE = 'draille:rides'; // an older peer announces `singletrack:rides`: accepted by `announcesFeature`
+export const RIDE_NAME = 'draille:ride'; // `singletrack:ride` (older servers) is still read
 /** Bounded read of a fetched ride document; the served document is simplified to stay below `MAX_DOC_JSON`. */
 export const RIDE_FETCH_MAX_BYTES = 3_000_000;
 const MAX_DOC_JSON = 1_500_000;
@@ -87,7 +87,7 @@ export function buildRideDocument(r: RideObject): Document {
   });
 }
 
-export const isRideDocument = (o: unknown): o is Document => o instanceof Document && o.name?.toString() === RIDE_NAME;
+export const isRideDocument = (o: unknown): o is Document => o instanceof Document && isNamed(o.name?.toString(), RIDE_NAME);
 
 /** Fedify `Document` → ride (null if incomplete). Values are checked; the geometry, when present, must be a valid line. */
 export function parseRideDocument(doc: Document): RideObject | null {
@@ -304,7 +304,7 @@ export const fetchRideWithFedify: RideFetch = async (handle, rideUrl) => {
   } catch { return null; }
 };
 
-/** NodeInfo of the actor's server (a positive answer is cached one hour): `metadata.features` must list `singletrack:rides`. */
+/** NodeInfo of the actor's server (a positive answer is cached one hour): `metadata.features` must list `draille:rides` (or legacy `singletrack:rides`). */
 export const supportsRidesViaNodeInfo: RideSupport = (actorUrl) => serverAnnounces(new URL(actorUrl).origin, RIDES_FEATURE);
 
 export const announcesRides = (nodeInfo: unknown): boolean => announcesFeature(nodeInfo, RIDES_FEATURE);

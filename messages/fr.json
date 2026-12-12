@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Singletrack",
+    "appName": "Draille",
     "appDescription": "Sorties VTT dans le Var",
     "cancel": "Annuler",
     "language": "Langue",
@@ -444,7 +444,7 @@
     "icsCancelled": "Sortie annulée",
     "ogDescription": "{date} · {km} km · RDV : {meeting}",
     "ogInvite": "Invitation à une sortie VTT",
-    "feedName": "Sorties VTT (Singletrack)",
+    "feedName": "Sorties VTT (Draille)",
     "subscribeTitle": "Suivre dans mon agenda",
     "subscribeGoogle": "Google Agenda",
     "subscribeApple": "Agenda iPhone",
@@ -535,7 +535,7 @@
     }
   },
   "guest": {
-    "metaTitle": "Invitation — singletrack",
+    "metaTitle": "Invitation — Draille",
     "cancelled": "Cette sortie est annulée.",
     "meeting": "RDV : {place}",
     "directions": "Itinéraire",
@@ -547,7 +547,7 @@
     "participants": "Participants"
   },
   "join": {
-    "metaTitle": "Rejoindre — singletrack",
+    "metaTitle": "Rejoindre — Draille",
     "closed": "Cette sortie n’accepte plus de réponses.",
     "name": "Ton prénom",
     "nameHint": "Tu recevras ton lien perso. Garde-le pour changer ta réponse.",
@@ -567,7 +567,7 @@
     "untitled": "Sans titre",
     "continueDraft": "Continuer le brouillon",
     "notFound": "Trace introuvable",
-    "metaTitle": "{name} — singletrack",
+    "metaTitle": "{name} — Draille",
     "back": "La carte",
     "official": "Circuit officiel",
     "loop": "Boucle",
@@ -606,7 +606,7 @@
     }
   },
   "outingPage": {
-    "metaTitle": "Ma sortie — singletrack",
+    "metaTitle": "Ma sortie — Draille",
     "back": "Mes sorties",
     "track": "Trace : <link>{name}</link> · {km} (figée le {date})",
     "trackFrozen": "Trace\u00a0: {name} · {km} (figée le {date})",
@@ -653,14 +653,14 @@
       "qrHint": "Sur ton téléphone ? Scanne ce QR code :",
       "qrAlt": "QR code de connexion",
       "validity": "Le code est valable {minutes} minutes. Si tu n’as rien demandé, ignore ce mail : personne ne peut se connecter sans ce code.",
-      "subject": "{otp} — ton code Singletrack",
-      "text": "Ton code de connexion Singletrack : {otp}\n\nOu clique sur ce lien :\n{url}\n\nLe code est valable {minutes} minutes. Si tu n’as rien demandé, ignore ce mail.",
+      "subject": "{otp} — ton code Draille",
+      "text": "Ton code de connexion Draille : {otp}\n\nOu clique sur ce lien :\n{url}\n\nLe code est valable {minutes} minutes. Si tu n’as rien demandé, ignore ce mail.",
       "qrFile": "connexion.png"
     },
-    "moveCode": {"intro":"Code pour déménager ce compte vers {address}\u00a0:","validity":"Le code est valable {minutes} minutes. Si tu n’as rien demandé, ignore ce mail\u00a0: rien ne change sans lui.","subject":"{code} — déménager ton compte","text":"Code pour déménager ce compte Singletrack vers {address}\u00a0: {code}\n\nLe code est valable {minutes} minutes. Si tu n’as rien demandé, ignore ce mail."},
-    "deleteCode": {"intro":"Code pour supprimer ton compte Singletrack\u00a0:","validity":"Le code est valable {minutes} minutes. Si tu n’as rien demandé, ignore ce mail\u00a0: rien n’est supprimé sans lui.","subject":"{code} — supprimer ton compte","text":"Code pour supprimer ton compte Singletrack\u00a0: {code}\n\nLe code est valable {minutes} minutes. Si tu n’as rien demandé, ignore ce mail."},
-    "duplicate": {"intro": "Tu as sans doute un autre compte Singletrack\u00a0: {address}. Veux-tu relier les deux\u00a0?", "action": "Choisir mon compte principal", "note": "Rien ne change sans les codes envoyés à cette adresse. Si ce n’est pas toi, ignore ce mail.", "subject": "Tu as peut-être deux comptes Singletrack", "text": "Tu as sans doute un autre compte Singletrack\u00a0: {address}.\n\nChoisis ton compte principal\u00a0: {url}\n\nRien ne change sans les codes envoyés à cette adresse."},
-    "aliasCode": {"intro":"Code pour déclarer {address} comme ton ancien compte\u00a0:","validity":"Le code est valable {minutes} minutes. Si tu n’as rien demandé, ignore ce mail\u00a0: rien ne change sans lui.","subject":"{code} — déclarer ton ancien compte","text":"Code pour déclarer {address} comme ton ancien compte Singletrack\u00a0: {code}\n\nLe code est valable {minutes} minutes. Si tu n’as rien demandé, ignore ce mail."},
+    "moveCode": {"intro":"Code pour déménager ce compte vers {address}\u00a0:","validity":"Le code est valable {minutes} minutes. Si tu n’as rien demandé, ignore ce mail\u00a0: rien ne change sans lui.","subject":"{code} — déménager ton compte","text":"Code pour déménager ce compte Draille vers {address}\u00a0: {code}\n\nLe code est valable {minutes} minutes. Si tu n’as rien demandé, ignore ce mail."},
+    "deleteCode": {"intro":"Code pour supprimer ton compte Draille\u00a0:","validity":"Le code est valable {minutes} minutes. Si tu n’as rien demandé, ignore ce mail\u00a0: rien n’est supprimé sans lui.","subject":"{code} — supprimer ton compte","text":"Code pour supprimer ton compte Draille\u00a0: {code}\n\nLe code est valable {minutes} minutes. Si tu n’as rien demandé, ignore ce mail."},
+    "duplicate": {"intro": "Tu as sans doute un autre compte Draille\u00a0: {address}. Veux-tu relier les deux\u00a0?", "action": "Choisir mon compte principal", "note": "Rien ne change sans les codes envoyés à cette adresse. Si ce n’est pas toi, ignore ce mail.", "subject": "Tu as peut-être deux comptes Draille", "text": "Tu as sans doute un autre compte Draille\u00a0: {address}.\n\nChoisis ton compte principal\u00a0: {url}\n\nRien ne change sans les codes envoyés à cette adresse."},
+    "aliasCode": {"intro":"Code pour déclarer {address} comme ton ancien compte\u00a0:","validity":"Le code est valable {minutes} minutes. Si tu n’as rien demandé, ignore ce mail\u00a0: rien ne change sans lui.","subject":"{code} — déclarer ton ancien compte","text":"Code pour déclarer {address} comme ton ancien compte Draille\u00a0: {code}\n\nLe code est valable {minutes} minutes. Si tu n’as rien demandé, ignore ce mail."},
     "friendInvite": {"intro":"{inviter} t’invite à une sortie VTT\u00a0:","button":"Voir la sortie","hint":"Le lien est personnel\u00a0: ouvre-le pour répondre «\u00a0GO\u00a0», «\u00a0peut-être\u00a0» ou «\u00a0non\u00a0».","subject":"{inviter} t’invite\u00a0: {title}","text":"{inviter} t’invite à une sortie VTT.\n\n{title}\n{date}\n\nVoir la sortie et répondre\u00a0:\n{url}"},
     "outingCancelled": {"intro":"{who} a supprimé une sortie à laquelle tu participais\u00a0:","button":"Voir la sortie","subject":"Sortie supprimée\u00a0: {title}","text":"{who} a supprimé une sortie à laquelle tu participais.\n\n{title}\n{date}\n\n{url}"},
     "outingTransferred": {"intro":"{who} te confie l’organisation d’une sortie\u00a0:","button":"Gérer la sortie","subject":"Tu organises maintenant\u00a0: {title}","text":"{who} te confie l’organisation de cette sortie.\n\n{title}\n{date}\n\nLa gérer\u00a0:\n{url}"}
@@ -668,7 +668,7 @@
   "accountDuplicates": {"title": "Comptes en double", "summary": "Compte en double possible détecté sur : {servers}.", "detected": "Détecté le {date}", "state": {"new": "À vérifier", "refused": "Ce n’est pas moi", "linked": "Relié"}, "link": "Relier", "notMe": "Ce n’est pas moi", "undo": "Annuler"},
   "duplicateBanner": {"text": "Tu as aussi un compte {address}. Relier les deux\u00a0?", "link": "Relier", "notMe": "Ce n’est pas moi", "close": "Fermer"},
   "duplicateChoice": {"title": "Lequel devient ton vrai compte\u00a0?", "intro": "Choisis le compte à garder comme principal. L’autre est déplacé vers lui et tes amis suivent.", "server": "Serveur\u00a0: {server}", "thisServer": "celui-ci", "created": "créé le {date}", "counts": "{tracks, plural, one {# trace} other {# traces}} · {outings, plural, one {# sortie} other {# sorties}}", "detected": "détecté le {date}", "keep": "Garder celui-ci", "chosen": "Compte principal ✓", "aliasHere": "Ici\u00a0: déclare {address} comme ton ancien compte (ci-dessous).", "moveThere": "Sur l’autre serveur\u00a0: déplace {address} vers ce compte.", "aliasThere": "Sur l’autre serveur\u00a0: déclare {address} comme ton ancien compte.", "moveHere": "Ici\u00a0: déplace ce compte vers {address} (ci-dessous).", "openThere": "Ouvrir {server}", "codes": "Rien n’est relié sans les codes envoyés à ton adresse email."},
-  "adminDuplicates": {"metaTitle": "Comptes en double · Singletrack", "title": "Comptes en double", "back": "Retour", "none": "Aucun doublon détecté.", "badge": "Doublon détecté", "servers": "Serveurs : {servers}", "state": {"new": "À vérifier", "refused": "Refusé", "linked": "Relié"}},
+  "adminDuplicates": {"metaTitle": "Comptes en double · Draille", "title": "Comptes en double", "back": "Retour", "none": "Aucun doublon détecté.", "badge": "Doublon détecté", "servers": "Serveurs : {servers}", "state": {"new": "À vérifier", "refused": "Refusé", "linked": "Relié"}},
   "accountDelete": {"title":"Supprimer mon compte","open":"Supprimer mon compte","what":"Tes traces non publiques, traces roulées, photos, vidéos, copains et appareils sont effacés pour de bon. Les sorties à venir que tu organises sont annulées. Les sorties passées partagées avec d’autres restent, sans toi.","sendCode":"Recevoir un code par mail","codeSent":"Code envoyé par mail.","code":"Code reçu par mail","confirm":"Supprimer mon compte définitivement","cancel":"Annuler","upcoming":"{n, plural, one {# sortie à venir sera annulée :} other {# sorties à venir seront annulées :}}","coorganized":"co-organisée"},
   "accountOptions": {"title":"Options","back":"Mes sorties"},
   "accountMerge": {"title":"Fusion de comptes","step1":"Étape 1 · Déclarer ton ancien compte","intro":"Ton ancien compte est sur un autre serveur.","address":"Adresse de l’ancien compte","placeholder":"paul@ancien.exemple.fr","send":"Envoie-moi un code","code":"Code reçu par email","confirm":"Confirmer","codeSent":"Code envoyé par email.","added":"Ancien compte déclaré.","removed":"Alias retiré.","remove":"Retirer {address}","none":"Aucun ancien compte déclaré.","list":"Comptes déclarés","disabled":"La fédération est désactivée sur ce serveur.","back":"Mes sorties","step2":"Étape 2 · Déménager ce compte","moveIntro":"À faire sur ton ancien compte. Saisis l’adresse de ton compte principal (il doit déjà déclarer celui-ci comme ancien compte). Tes copains d’autres serveurs te suivent ; ce compte devient ensuite en lecture seule.","moveAddress":"Adresse du compte principal","moveSend":"Envoie-moi un code","moveConfirm":"Déménager ce compte","moveCodeSent":"Code envoyé par email.","moved":"Compte déménagé.","movedTo":"Ce compte a déménagé vers {address}.","cancelMove":"Annuler le déménagement","moveCancelled":"Déménagement annulé.","cooldown":"Un autre déménagement sera possible à partir du {date}.","banner":"Ce compte a déménagé vers {address}. Il est en lecture seule.","bannerAction":"Gérer","step3":"Étape 3 · Importer mes données","importIntro":"À faire sur ton compte principal, une fois l’ancien compte déménagé. Tes traces, tes sorties passées avec leurs photos et vidéos et tes traces roulées sont copiées ici ; tu peux relancer sans risque de doublon.","importStart":"Importer mes données","importResume":"Reprendre l’import","importAgain":"Relancer l’import","importRunning":"Import en cours…","importDone":"Import terminé.","importFrom":"Depuis {address}","importTracks":"Traces","importRides":"Traces roulées","importOutings":"Sorties passées","importMedia":"Photos et vidéos","importResponses":"Réponses aux sorties à venir","importCount":"{done} sur {total}","importSkipped":"{n, plural, one {# déjà présente} other {# déjà présentes}}","importFailedCount":"{n, plural, one {# en erreur} other {# en erreurs}}","importStarted":"Import lancé.","cleanupLabel":"Ancien compte","cleanupMain":"Tout est récupéré depuis {address}. Supprimer l’ancien compte ?","cleanupOld":"Tout est récupéré sur {address}. Supprimer ce compte ?","cleanupUpcoming":"{n, plural, one {# sortie à venir sera annulée.} other {# sorties à venir seront annulées.}}","cleanupDelete":"Supprimer","cleanupKeep":"Garder la redirection"},
@@ -738,7 +738,7 @@
     "offlineTitle": "Hors ligne",
     "offlineHint": "Régions servies à l’app compagnon (carte et segments BRouter)",
     "offline": {
-      "metaTitle": "Packs hors ligne · Singletrack",
+      "metaTitle": "Packs hors ligne · Draille",
       "title": "Packs hors ligne",
       "switchTitle": "Interrupteur général",
       "envOff": "OFFLINE_PACKS_ENABLED n’est pas à on dans l’environnement : rien n’est servi.",
@@ -794,7 +794,7 @@
     "blockBody": "Cette personne ({domain}) ne pourra plus t’envoyer de demande de copain ni d’invitation, et ses sorties disparaissent de ta liste.",
     "blockedTitle": "Comptes bloqués",
     "admin": {
-      "metaTitle": "Administration de la fédération · Singletrack",
+      "metaTitle": "Administration de la fédération · Draille",
       "title": "Fédération",
       "blocksTitle": "Serveurs bloqués",
       "domain": "Domaine à bloquer",
@@ -917,7 +917,7 @@
   },
   "nav": {
     "main": "Navigation principale",
-    "home": "Singletrack — carte",
+    "home": "Draille — carte",
     "map": "Carte",
     "outings": "Sorties"
   },
@@ -1164,7 +1164,7 @@
   },
   "importer": {
     "visibilityHint": "Un fichier importé est souvent une sortie roulée qui part de chez toi\u00a0: par défaut, il reste privé.",
-    "metaTitle": "Importer une trace · Singletrack",
+    "metaTitle": "Importer une trace · Draille",
     "title": "Importer une trace",
     "subtitle": "Dépose un fichier GPX, KML ou KMZ, on s’occupe du reste.",
     "drop": "Glisse tes fichiers .gpx, .kml ou .kmz ici",
@@ -1201,19 +1201,19 @@
     "tabs": { "label": "Sections du profil", "profil": "Profil", "copains": "Copains", "apps": "Apps" }
   },
   "pages": {
-    "options": "Options · Singletrack",
-    "merge": "Fusion de comptes · Singletrack",
-    "newTrack": "Nouvelle trace · Singletrack",
-    "editor": "Éditeur · Singletrack",
-    "outings": "Mes sorties · Singletrack",
-    "newOuting": "Nouvelle sortie · Singletrack",
-    "editOuting": "Modifier la sortie · Singletrack",
-    "duplicateOuting": "Dupliquer la sortie · Singletrack",
+    "options": "Options · Draille",
+    "merge": "Fusion de comptes · Draille",
+    "newTrack": "Nouvelle trace · Draille",
+    "editor": "Éditeur · Draille",
+    "outings": "Mes sorties · Draille",
+    "newOuting": "Nouvelle sortie · Draille",
+    "editOuting": "Modifier la sortie · Draille",
+    "duplicateOuting": "Dupliquer la sortie · Draille",
     "contacts": "Mes potes",
-    "history": "Nos sorties · Singletrack",
-    "friends": "Mes copains · Singletrack",
-    "profile": "Profil · Singletrack",
-    "myProfile": "Mon profil · Singletrack"
+    "history": "Nos sorties · Draille",
+    "friends": "Mes copains · Draille",
+    "profile": "Profil · Draille",
+    "myProfile": "Mon profil · Draille"
   },
   "comments": {
     "title": "Discussion",
@@ -1391,11 +1391,11 @@
     "outgoing": "Demandes envoyées",
     "empty": "Pas encore de copain. Demande à quelqu’un par email, ou envoie-lui un lien.",
     "emailLabel": "Email de ton copain",
-    "emailHint": "Il faut qu’il ait déjà un compte Singletrack.",
+    "emailHint": "Il faut qu’il ait déjà un compte Draille.",
     "ask": "Demander en copain",
     "createLink": "Envoyer un lien d’invitation",
     "requestSent": "Demande envoyée (si ce compte existe).",
-    "shareText": "Rejoins-moi sur Singletrack pour organiser nos sorties VTT :",
+    "shareText": "Rejoins-moi sur Draille pour organiser nos sorties VTT :",
     "linkCopied": "Lien copié, il ne marche qu’une fois.",
     "unnamed": "Sans prénom",
     "accept": "Accepter",
@@ -1413,7 +1413,7 @@
     "remoteHint": "Au format paul@vtt.chezpaul.fr.",
     "remoteHintMine": "Au format paul@vtt.chezpaul.fr. Ton adresse : {address}",
     "remoteBadge": "autre serveur · {domain}",
-    "remoteBadgeHint": "Ce copain a son compte sur un autre serveur Singletrack.",
+    "remoteBadgeHint": "Ce copain a son compte sur un autre serveur Draille.",
     "remoteProfile": "Voir son profil sur {domain}",
     "inviteGone": "Ce lien n’est plus valable. Demande-en un nouveau à ton copain."
   },
@@ -1514,8 +1514,8 @@
   },
   "remoteJoin": {
     "trigger": "Rejoindre avec mon compte",
-    "triggerAfter": "Ajouter à mon compte singletrack",
-    "title": "Mon serveur singletrack",
+    "triggerAfter": "Ajouter à mon compte Draille",
+    "title": "Mon serveur Draille",
     "close": "Fermer",
     "field": "Adresse",
     "placeholder": "moi@serveur.fr",

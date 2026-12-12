@@ -7,7 +7,7 @@ import type { Locale } from '@/i18n/config';
 export const dynamic = 'force-dynamic';
 export const size = OG_SIZE;
 export const contentType = 'image/png';
-export const alt = 'Singletrack';
+export const alt = 'Draille';
 
 // Preview of the group open link (#1351), the one posted in a WhatsApp group. Disabled ⇒ generic image.
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
