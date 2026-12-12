@@ -33,7 +33,7 @@ beforeEach(() => {
   db.insert(user).values({ id: 'm1', name: 'Alice', email: 'a@main.test', handle: 'alice' }).run();
   db.insert(accountAlias).values({ userId: 'm1', actorUrl: OLD, address: 'alice@old.example' }).run();
 });
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => { vi.unstubAllEnvs(); vi.useRealTimers(); });
 
 const mkTrack = (n: number, o: Partial<typeof track.$inferInsert> = {}) =>
   oldDb.insert(track).values({ id: `t${String(n).padStart(4, '0')}`, slug: `s-${n}`, source: 'manual', name: `Track ${n}`, geometry: geom, bboxMinLon: 0, bboxMinLat: 0, bboxMaxLon: 0, bboxMaxLat: 1, startLon: 0, startLat: 0, distanceM: 222, createdBy: 'o1', visibility: 'private', ...o }).run();
@@ -317,6 +317,8 @@ describe('import of past outings, media and answers (#1977)', () => {
   });
 
   it('sends again the answers to upcoming remote outings from the main account', async () => {
+    // respondRemote reads the real clock: pin it to NOW, otherwise the outing (NOW + 7 d) ends up in the past and is "closed".
+    vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     const { remoteActor, remoteOuting, remoteResponse: rr } = await import('@/db/schema');
     const EV = 'https://c.example/ap/outings/e1';
     const later = new Date(NOW.getTime() + 7 * 86_400_000);
