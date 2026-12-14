@@ -11,6 +11,8 @@ export const IGN_ALTI_URL = 'https://data.geopf.fr/altimetrie/1.0/calcul/alti/re
 export const IGN_RESOURCE = 'ign_rge_alti_wld';
 const CHUNK = 150;
 const MIN_INTERVAL_MS = 220;
+/** A request that hangs must not hold the caller (editor routing waited forever): it fails, the caller falls back. */
+export const IGN_TIMEOUT_MS = 8_000;
 
 type FetchLike = (url: string) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
 
@@ -58,7 +60,7 @@ export async function enrichElevation<G extends TrackGeometry>(g: G, opts: Enric
   if (!opts.fetchFn && !sourceEnabled('ign')) return g;
 
   const cache = opts.cache ?? defaultCache;
-  const fetchFn = opts.fetchFn ?? ((u: string) => fetch(u));
+  const fetchFn = opts.fetchFn ?? ((u: string) => fetch(u, { signal: AbortSignal.timeout(IGN_TIMEOUT_MS) }));
   const interval = opts.intervalMs ?? MIN_INTERVAL_MS;
 
   const todo = new Map<string, Position>();

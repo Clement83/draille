@@ -73,8 +73,14 @@ describe('POST /api/app/rides', () => {
     expect(r[0]).toMatchObject({ elapsedSec: 360, authorUserId: 'a', invitationId: null });
     expect(db().select().from(track).all()).toHaveLength(0);
     expect(db().select().from(invitation).all()).toHaveLength(0);
-    const list = (await (await appOutings.GET(new Request('http://x', { headers: { authorization: `Bearer ${token}`, ...ip() } }), { params: Promise.resolve({}) })).json()) as { outings: unknown[] };
-    expect(JSON.stringify(list)).toContain(slug);
+    // The list keeps the last 30 days: read it a few days after the ride (2026-11-14), whatever today's date is.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-20T12:00:00Z') });
+    try {
+      const list = (await (await appOutings.GET(new Request('http://x', { headers: { authorization: `Bearer ${token}`, ...ip() } }), { params: Promise.resolve({}) })).json()) as { outings: unknown[] };
+      expect(JSON.stringify(list)).toContain(slug);
+    } finally {
+      vi.useRealTimers();
+    }
   });
   it('same clientId resent ⇒ 200, same slug, a single outing; another account ⇒ distinct outing', async () => {
     const token = pairUser('a');

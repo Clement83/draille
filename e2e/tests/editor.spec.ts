@@ -178,5 +178,8 @@ test('#1686 : déplacer un point d’une trace à longs tronçons ne laisse aucu
   expect(after.filter((s) => s.mode === 'line').every((s) => s.coords.length > 2)).toBe(true);
   await page.waitForTimeout(3000); // autosave of the draft
   await openEditor(page, `/t/${slug}/edit`);
+  // A routed segment whose line is not found back in the saved geometry (2 m match) is routed again on opening:
+  // wait for it, then no segment, frozen or routed, may be a straight line.
+  await waitRouted(page);
   expect((await segments(page)).every((s) => s.coords.length > 2)).toBe(true);
 });

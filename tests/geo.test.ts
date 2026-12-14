@@ -144,3 +144,23 @@ describe('enrichElevation (IGN)', () => {
     await expect(enrichElevation(g, { fetchFn, cache: new Map(), intervalMs: 0 })).rejects.toThrow('429');
   });
 });
+
+describe('enrichElevation (IGN) without an injected fetch', () => {
+  it('gives every IGN request a timeout, so a hung IGN cannot block editor routing', async () => {
+    const seen: (AbortSignal | null | undefined)[] = [];
+    vi.stubGlobal('fetch', (_u: string, init?: RequestInit) => {
+      seen.push(init?.signal);
+      return Promise.reject(new DOMException('timed out', 'TimeoutError'));
+    });
+    try {
+      const g: TrackGeometry = { type: 'LineString', coordinates: [[6.1, 43.1, 10], [6.2, 43.2, 20]] };
+      // replace mode with complete source elevations: IGN failing keeps the source line (routing fallback, #1516)
+      const out = await enrichElevation(g, { replace: true, cache: new Map(), intervalMs: 0 });
+      expect(out).toEqual(g);
+      expect(seen).toHaveLength(1);
+      expect(seen[0]).toBeInstanceOf(AbortSignal);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
