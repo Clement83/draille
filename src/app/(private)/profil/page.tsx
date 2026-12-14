@@ -9,6 +9,8 @@ import { AppDevices } from '@/components/app-devices';
 import { FriendsScreen } from '@/components/friends/friends-screen';
 import { requireUser } from '@/lib/current-user';
 import { listFriends } from '@/lib/friends';
+import { listContacts } from '@/lib/outings';
+import type { BookEntry } from '@/components/outings/contact-book';
 import { getProfile } from '@/lib/user-profile';
 import { parseProfileTab } from '@/lib/profile-tab';
 import { federationEnabled, fedAddress } from '@/lib/federation/config';
@@ -32,7 +34,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
 
   let body: React.ReactNode;
   if (tab === 'copains') {
-    body = <FriendsScreen {...listFriends(db, user.id)} blocked={listBlockedActors(db, user.id)} federation={fedOn} myAddress={fedOn && handle ? fedAddress(handle) : null} />;
+    const entry = (c: ReturnType<typeof listContacts>[number]): BookEntry => ({
+      id: c.id, name: c.name, note: c.note, outings: c.outings, lastOutingAt: c.lastOutingAt?.toISOString() ?? null, userId: c.userId, remoteActorId: c.remoteActorId,
+    });
+    body = <FriendsScreen {...listFriends(db, user.id)} book={listContacts(db, user.id).map(entry)} bookArchived={listContacts(db, user.id, { archived: true }).map(entry)} blocked={listBlockedActors(db, user.id)} federation={fedOn} myAddress={fedOn && handle ? fedAddress(handle) : null} />;
   } else if (tab === 'apps') {
     body = <AppDevices />;
   } else {

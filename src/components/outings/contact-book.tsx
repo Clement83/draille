@@ -11,12 +11,12 @@ import { Button } from '@/components/ui/button';
 import { Field, Input, NativeSelect } from '@/components/ui/field';
 
 export type BookEntry = { id: string; name: string; note: string | null; outings: number; lastOutingAt: string | null; userId: string | null; remoteActorId?: string | null };
-type Props = { contacts: BookEntry[]; archived: BookEntry[]; friends: { userId: string | null; remoteActorId: string | null; name: string; domain: string | null }[] };
+type Props = { contacts: BookEntry[]; archived: BookEntry[]; /** Inside the Friends tab (#2392): section heading, no link back to it, archived behind a toggle. */ embedded?: boolean; friends: { userId: string | null; remoteActorId: string | null; name: string; domain: string | null }[] };
 /** Valeur d'option : `u:<compte>` (copain local) ou `r:<acteur>` (copain d'un autre serveur, #1475). */
 const optionKey = (f: { userId: string | null; remoteActorId: string | null }) => (f.userId ? `u:${f.userId}` : `r:${f.remoteActorId}`);
 
 /** Buddy-book management screen (#1359): add, rename, annotate, archive, history. */
-export function ContactBook({ contacts, archived, friends }: Props) {
+export function ContactBook({ contacts, archived, friends, embedded = false }: Props) {
   const t = useTranslations('contacts');
   const locale = useLocale();
   const errText = useErrorText();
@@ -24,6 +24,7 @@ export function ContactBook({ contacts, archived, friends }: Props) {
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
+  const [showArchived, setShowArchived] = useState(!embedded);
   const [draft, setDraft] = useState({ name: '', note: '' });
 
   async function call(url: string, method: string, body: unknown) {
@@ -102,7 +103,8 @@ export function ContactBook({ contacts, archived, friends }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <Button asChild variant="secondary" size="lg"><Link href="/profil?onglet=copains"><Users aria-hidden /> {t('friends')}</Link></Button>
+      {!embedded && <Button asChild variant="secondary" size="lg"><Link href="/profil?onglet=copains"><Users aria-hidden /> {t('friends')}</Link></Button>}
+      {embedded && <h2 className="text-heading">{t('bookTitle', { n: contacts.length })}</h2>}
       <form
         className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm"
         onSubmit={async (e) => { e.preventDefault(); if (await call('/api/contacts', 'POST', { name })) setName(''); }}
@@ -113,8 +115,12 @@ export function ContactBook({ contacts, archived, friends }: Props) {
       {contacts.length === 0 ? <p className="text-muted-foreground">{t('empty')}</p> : <ul className="flex flex-col gap-3">{contacts.map((c) => row(c, false))}</ul>}
       {archived.length > 0 && (
         <section aria-label={t('archived')} className="flex flex-col gap-3">
-          <h2 className="text-heading">{t('archived')}</h2>
-          <ul className="flex flex-col gap-3">{archived.map((c) => row(c, true))}</ul>
+          {embedded ? (
+            <Button variant="ghost" aria-expanded={showArchived} onClick={() => setShowArchived((v) => !v)}>
+              {showArchived ? t('hideArchived') : t('showArchived', { n: archived.length })}
+            </Button>
+          ) : <h2 className="text-heading">{t('archived')}</h2>}
+          {showArchived && <ul className="flex flex-col gap-3">{archived.map((c) => row(c, true))}</ul>}
         </section>
       )}
     </div>

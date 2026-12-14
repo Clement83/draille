@@ -1266,7 +1266,10 @@
     "history": "{n, plural, one {# ride} other {# rides}}, last on {date}",
     "friends": "My friends",
     "linkLabel": "Friend account",
-    "linkNone": "None (just a name)"
+    "linkNone": "None (just a name)",
+    "bookTitle": "Outing book · {n}",
+    "showArchived": "Show archived ({n})",
+    "hideArchived": "Hide archived"
   },
   "history": {
     "back": "My rides",
@@ -1386,6 +1389,9 @@
       "cameraUnavailable": "Camera unavailable. Type the address instead."
     },
     "myAddressTitle": "My federated address",
+    "pending": "Pending",
+    "emptyTitle": "Nobody here yet",
+    "addFriendButton": "Add a friend",
     "back": "My riding buddies",
     "title": "My friends",
     "mine": "My friends",

@@ -1266,7 +1266,10 @@
     "history": "{n, plural, one {# sortie} other {# sorties}}, dernière le {date}",
     "friends": "Mes copains",
     "linkLabel": "Compte copain",
-    "linkNone": "Aucun (simple prénom)"
+    "linkNone": "Aucun (simple prénom)",
+    "bookTitle": "Carnet de sorties · {n}",
+    "showArchived": "Voir les archivés ({n})",
+    "hideArchived": "Masquer les archivés"
   },
   "history": {
     "back": "Mes sorties",
@@ -1386,6 +1389,9 @@
       "cameraUnavailable": "Caméra indisponible. Saisis l’adresse à la place."
     },
     "myAddressTitle": "Mon adresse fédérée",
+    "pending": "En attente",
+    "emptyTitle": "Personne ici pour l’instant",
+    "addFriendButton": "Ajouter un copain",
     "back": "Mes potes",
     "title": "Mes copains",
     "mine": "Mes copains",

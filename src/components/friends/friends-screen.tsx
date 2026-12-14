@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Ban, Check, ExternalLink, Link2, Send, UserMinus, X } from 'lucide-react';
+import { Ban, Check, UserPlus, Users, ExternalLink, Link2, Send, UserMinus, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -11,14 +11,17 @@ import { useErrorText } from '@/lib/use-error-text';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
 import { AddFriendSheet } from './add-friend-sheet';
+import { EmptyState } from '@/components/ui/empty-state';
+import { ContactBook, type BookEntry } from '@/components/outings/contact-book';
+import { dedupeBook } from '@/lib/book-merge';
 import { ShareCard } from '@/components/share/share-card';
 
 type Entry = { id: string; userId: string | null; name: string; remote?: { actorId?: string; handle: string; domain: string; profileUrl: string } };
 type Blocked = { id: string; handle: string; domain: string; displayName: string | null };
-type Props = { friends: Entry[]; incoming: Entry[]; outgoing: Entry[]; blocked?: Blocked[]; federation?: boolean; myAddress?: string | null };
+type Props = { friends: Entry[]; incoming: Entry[]; outgoing: Entry[]; book?: BookEntry[]; bookArchived?: BookEntry[]; blocked?: Blocked[]; federation?: boolean; myAddress?: string | null };
 
 /** "My friends" (#1432): main action = request by email; single-use link second. */
-export function FriendsScreen({ friends, incoming, outgoing, blocked = [], federation = false, myAddress = null }: Props) {
+export function FriendsScreen({ friends, incoming, outgoing, book = [], bookArchived = [], blocked = [], federation = false, myAddress = null }: Props) {
   const t = useTranslations('friends');
   const tm = useTranslations('moderation');
   const tp = useTranslations('userProfile');
@@ -58,15 +61,16 @@ export function FriendsScreen({ friends, incoming, outgoing, blocked = [], feder
     } catch { /* share cancelled: the link stays displayed */ }
   }
 
-  const section = (title: string, list: Entry[], actions: (e: Entry) => React.ReactNode, listIsFriends = false) =>
+  const section = (title: string, list: Entry[], actions: (e: Entry) => React.ReactNode, listIsFriends = false, pending = false) =>
     list.length > 0 && (
       <section aria-label={title} className="flex flex-col gap-3">
-        <h2 className="text-heading">{title}</h2>
+        <h2 className="text-heading">{title} <span className="text-muted-foreground tabular-nums">· {list.length}</span></h2>
         <ul className="flex flex-col gap-3">
           {list.map((e) => (
             <li key={e.id} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm">
               <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
                 <p className="text-heading truncate">{e.name || t('unnamed')}</p>
+                {pending && <span className="rounded-md bg-muted px-2 py-0.5 text-small text-muted-foreground">{t('pending')}</span>}
                 {e.remote && <span className="text-small text-muted-foreground" title={t('remoteBadgeHint')}>{t('remoteBadge', { domain: e.remote.domain })}</span>}
               </div>
               {listIsFriends && e.userId && <Link href={`/u/${e.userId}`} className="flex min-h-touch items-center text-body font-semibold text-primary underline-offset-4 hover:underline active:opacity-70">{tp('seeProfile')}</Link>}
@@ -88,6 +92,10 @@ export function FriendsScreen({ friends, incoming, outgoing, blocked = [], feder
     </Button>
   );
 
+  const bookOnly = dedupeBook(book, friends);
+  const bookFriends = friends.map(({ userId, name, remote }) => ({ userId, remoteActorId: remote?.actorId ?? null, name, domain: remote?.domain ?? null }));
+  const allEmpty = incoming.length === 0 && friends.length === 0 && outgoing.length === 0 && bookOnly.length === 0 && bookArchived.length === 0;
+
   return (
     <div className="flex flex-col gap-6">
       {section(t('incoming'), incoming, (e) => (
@@ -99,31 +107,36 @@ export function FriendsScreen({ friends, incoming, outgoing, blocked = [], feder
           <Button className="flex-1" disabled={busy} onClick={() => call(`/api/friends/${e.id}`, 'PATCH', { action: 'accept' })}><Check aria-hidden /> {t('accept')}</Button>
         </>
       ))}
-      <form
-        className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm"
-        onSubmit={async (ev) => {
-          ev.preventDefault();
-          if (await call('/api/friends', 'POST', { email })) { setEmail(''); toast.success(t('requestSent')); }
-        }}
-      >
-        <Field label={t('emailLabel')} hint={t('emailHint')}>
-          {(p) => <Input {...p} type="email" inputMode="email" autoComplete="off" autoCapitalize="none" value={email} onChange={(e) => setEmail(e.target.value)} required />}
-        </Field>
-        <Button type="submit" size="lg" disabled={busy || !email.trim()}><Send aria-hidden /> {t('ask')}</Button>
-        <Button type="button" variant="secondary" disabled={busy} onClick={createLink}><Link2 aria-hidden /> {t('createLink')}</Button>
-        {link && <p className="text-small break-all text-muted-foreground">{link}</p>}
-      </form>
-      {federation && myAddress && (
-        <section className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4 shadow-sm">
-          <h2 className="text-heading">{t('myAddressTitle')}</h2>
-          <ShareCard url={`/ap/users/${myAddress.split('@')[0]}`} code={myAddress} codeLabel={tcard('codeAddress')} title={t('myAddressTitle')} hint={tcard('hintAddress')} />
-        </section>
+      {section(t('mine'), friends, (e) => remove(e, t('remove')), true)}
+      {section(t('outgoing'), outgoing, (e) => remove(e, t('cancel')), false, true)}
+      {allEmpty ? (
+        <EmptyState icon={Users} title={t('emptyTitle')} action={<Button asChild size="lg"><a href="#invite-friend"><UserPlus aria-hidden /> {t('addFriendButton')}</a></Button>} />
+      ) : (
+        <ContactBook embedded contacts={bookOnly} archived={bookArchived} friends={bookFriends} />
       )}
-      {federation && <AddFriendSheet />}
-      {section(t('outgoing'), outgoing, (e) => remove(e, t('cancel')))}
-      {friends.length === 0 && incoming.length === 0 && outgoing.length === 0
-        ? <p className="text-muted-foreground">{t('empty')}</p>
-        : section(t('mine'), friends, (e) => remove(e, t('remove')), true)}
+      <div id="invite-friend" className="flex scroll-mt-4 flex-col gap-6">
+        <form
+          className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm"
+          onSubmit={async (ev) => {
+            ev.preventDefault();
+            if (await call('/api/friends', 'POST', { email })) { setEmail(''); toast.success(t('requestSent')); }
+          }}
+        >
+          <Field label={t('emailLabel')} hint={t('emailHint')}>
+            {(p) => <Input {...p} type="email" inputMode="email" autoComplete="off" autoCapitalize="none" value={email} onChange={(e) => setEmail(e.target.value)} required />}
+          </Field>
+          <Button type="submit" size="lg" disabled={busy || !email.trim()}><Send aria-hidden /> {t('ask')}</Button>
+          <Button type="button" variant="secondary" disabled={busy} onClick={createLink}><Link2 aria-hidden /> {t('createLink')}</Button>
+          {link && <p className="text-small break-all text-muted-foreground">{link}</p>}
+        </form>
+        {federation && myAddress && (
+          <section className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4 shadow-sm">
+            <h2 className="text-heading">{t('myAddressTitle')}</h2>
+            <ShareCard url={`/ap/users/${myAddress.split('@')[0]}`} code={myAddress} codeLabel={tcard('codeAddress')} title={t('myAddressTitle')} hint={tcard('hintAddress')} />
+          </section>
+        )}
+        {federation && <AddFriendSheet />}
+      </div>
       {blocked.length > 0 && (
         <section aria-label={tm('blockedTitle')} className="flex flex-col gap-3">
           <h2 className="text-heading">{tm('blockedTitle')}</h2>
