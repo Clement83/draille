@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { BarChart3, LogOut, Settings, Smartphone, UserRound, X } from 'lucide-react';
+import { BarChart3, LogOut, Settings, Shield, Smartphone, UserRound, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { DESKTOP, useMediaQuery } from '@/lib/use-media-query';
 import { authClient } from '@/lib/auth-client';
@@ -31,7 +31,7 @@ function Avatar({ name, className }: { name: string; className?: string }) {
 }
 
 /** Menu content (#1992): the essentials only; settings live on /compte. Shared by the mobile drawer and the desktop panel. */
-function MenuBody({ onDone, version, userId }: { onDone: () => void; version: string; userId: string }) {
+function MenuBody({ onDone, version, userId, admin }: { onDone: () => void; version: string; userId: string; admin: boolean }) {
   const t = useTranslations('userMenu');
   const tProfile = useTranslations('userProfile');
   const router = useRouter();
@@ -56,6 +56,14 @@ function MenuBody({ onDone, version, userId }: { onDone: () => void; version: st
             {t('options')}
           </Link>
         </Button>
+        {admin && (
+          <Button asChild variant="ghost" className="w-full justify-start">
+            <Link href="/admin" onClick={onDone}>
+              <Shield aria-hidden />
+              {t('admin')}
+            </Link>
+          </Button>
+        )}
       </div>
       <Button asChild variant="outline" className="w-full justify-start">
         <Link href="/profil?onglet=apps" onClick={onDone}>
@@ -101,7 +109,7 @@ function Identity({ user }: { user: User }) {
 // Full-screen screens focused on a single task: no avatar on top (track editor, #1392).
 const HIDDEN_ON = ['/new'];
 
-export function UserMenu({ user, className, version }: { user: User; className?: string; version: string }) {
+export function UserMenu({ user, className, version, admin = false }: { user: User; className?: string; version: string; admin?: boolean }) {
   const t = useTranslations('userMenu');
   const pathname = usePathname();
   const desktop = useMediaQuery(DESKTOP);
@@ -167,7 +175,7 @@ export function UserMenu({ user, className, version }: { user: User; className?:
                 <X />
               </Button>
             </div>
-            <MenuBody userId={user.id} version={version} onDone={() => setOpen(false)} />
+            <MenuBody userId={user.id} version={version} admin={admin} onDone={() => setOpen(false)} />
           </div>
         )}
       </>
@@ -176,7 +184,7 @@ export function UserMenu({ user, className, version }: { user: User; className?:
   return (
     <>
       <ActionSheet open={open} onOpenChange={setOpen} title={t('title')} trigger={trigger} header={<Identity user={user} />}>
-        <MenuBody userId={user.id} version={version} onDone={() => setOpen(false)} />
+        <MenuBody userId={user.id} version={version} admin={admin} onDone={() => setOpen(false)} />
       </ActionSheet>
     </>
   );
