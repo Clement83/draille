@@ -15,8 +15,9 @@ export const dynamic = 'force-dynamic';
  * Returns one proposal per track found (stats, pre-filling, possible duplicates).
  */
 export async function POST(req: Request) {
+  let userId: string;
   try {
-    await assertUser();
+    userId = (await assertUser()).id;
   } catch (e) {
     return unauthorized(e);
   }
@@ -44,7 +45,7 @@ export async function POST(req: Request) {
           geometry: t.geometry,
           hasElevation: s.gainM !== null,
           stats: { distanceKm: s.distanceM / 1000, gainM: s.gainM, lossM: s.lossM, loop: s.loop },
-          duplicates: findDuplicates(db, t.geometry),
+          duplicates: findDuplicates(db, t.geometry, userId),
           key: `${f.name}#${i}`,
         });
       }

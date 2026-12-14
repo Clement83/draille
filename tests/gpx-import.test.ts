@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { openDb } from '@/db';
+import { friendship } from '@/db/schema';
+import { pairKey } from '@/lib/friends';
 import { parseGpxFile, geometryStats } from '@/lib/geo';
 import { buildImportedTrack, findDuplicates, prefillFromGpx, upsertTrack } from '@/lib/tracks';
 
@@ -64,5 +66,24 @@ describe('import GPX', () => {
     expect(r2.created).toBe(true); // null externalId: never blocked
     const row = sqlite.prepare('select source, created_by from track where slug=?').get(r1.slug);
     expect(row).toEqual({ source: 'gpx', created_by: 'u' });
+  });
+});
+
+describe('import duplicates respect track visibility', () => {
+  it('never names a track the importer cannot see (someone else’s private or friends-only track)', async () => {
+    const { db, sqlite } = openDb(':memory:');
+    for (const id of ['me', 'owner', 'buddy'])
+      sqlite.prepare("insert into user (id,name,email,email_verified,created_at,updated_at) values (?,?,?,1,0,0)").run(id, id, `${id}@x.fr`);
+    db.insert(friendship).values({ requesterId: 'owner', addresseeId: 'buddy', pairKey: pairKey('owner', 'buddy'), status: 'accepted' }).run();
+    const geometry = parseGpxFile(read('utagawa-boucle-pierrefeu.gpx')).tracks[0].geometry;
+    const b = buildImportedTrack({ name: 'Boucle', origin: 'perso', geometry });
+    if (!('track' in b)) throw new Error('invalide');
+    const friends = await upsertTrack(db, { ...b.track, createdBy: 'owner', visibility: 'friends' }, { enrich: false });
+    const mine = await upsertTrack(db, { ...b.track, createdBy: 'me', visibility: 'private' }, { enrich: false });
+    expect(findDuplicates(db, geometry, 'me').map((d) => d.slug)).toEqual([mine.slug]); // not the stranger's friends-only track
+    expect(findDuplicates(db, geometry, 'buddy').map((d) => d.slug)).toEqual([friends.slug]);
+    expect(findDuplicates(db, geometry, null)).toEqual([]); // nothing public
+    const pub = await upsertTrack(db, { ...b.track, createdBy: 'owner', visibility: 'public' }, { enrich: false });
+    expect(findDuplicates(db, geometry, 'me').map((d) => d.slug).sort()).toEqual([mine.slug, pub.slug].sort());
   });
 });

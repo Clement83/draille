@@ -5,6 +5,7 @@ import { geometryStats, haversine, type GpxFile, type TrackGeometry } from '@/li
 import type { NormalizedTrack } from './types';
 import { isTrackVisibility } from '@/lib/user-profile';
 import { IMPORT_ORIGINS, type ImportOriginId } from './import-origins';
+import { trackVisibleSql } from './query';
 
 export { IMPORT_ORIGINS, type ImportOriginId };
 
@@ -84,9 +85,10 @@ export type DuplicateMatch = { slug: string; name: string; distanceKm: number };
 
 /**
  * Probable duplicate: start within 150 m, distance within ±2 %, and neighbouring bbox (margin ~1 km).
- * Only warns: never blocks saving.
+ * Only warns: never blocks saving. Only tracks `userId` may see (same rule as everywhere, #1589): never the name or
+ * link of someone else's private or friends-only track.
  */
-export function findDuplicates(db: Db, g: TrackGeometry): DuplicateMatch[] {
+export function findDuplicates(db: Db, g: TrackGeometry, userId?: string | null): DuplicateMatch[] {
   const s = geometryStats(g);
   if (!s.bbox || !s.start) return [];
   const margin = 0.01;
@@ -96,6 +98,7 @@ export function findDuplicates(db: Db, g: TrackGeometry): DuplicateMatch[] {
     .where(
       and(
         eq(track.status, 'published'),
+        trackVisibleSql(userId),
         lte(track.bboxMinLon, s.bbox.maxLon + margin),
         gte(track.bboxMaxLon, s.bbox.minLon - margin),
         lte(track.bboxMinLat, s.bbox.maxLat + margin),
