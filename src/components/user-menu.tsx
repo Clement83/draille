@@ -30,7 +30,7 @@ function Avatar({ name, className }: { name: string; className?: string }) {
   );
 }
 
-/** Menu content (#1992): the essentials only; settings live on /compte. Shared by the mobile drawer and the desktop panel. */
+/** Menu content (#1992): the essentials only; settings live in the Options tab of /profil. Shared by the mobile drawer and the desktop panel. */
 function MenuBody({ onDone, version, userId, admin }: { onDone: () => void; version: string; userId: string; admin: boolean }) {
   const t = useTranslations('userMenu');
   const tProfile = useTranslations('userProfile');
@@ -51,7 +51,7 @@ function MenuBody({ onDone, version, userId, admin }: { onDone: () => void; vers
           </Link>
         </Button>
         <Button asChild variant="ghost" className="w-full justify-start">
-          <Link href="/compte" onClick={onDone}>
+          <Link href="/profil?onglet=options" onClick={onDone}>
             <Settings aria-hidden />
             {t('options')}
           </Link>

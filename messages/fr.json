@@ -1200,7 +1200,7 @@
   "myProfile": {
     "title": "Mon profil",
     "editProfile": "Modifier mon profil",
-    "tabs": { "label": "Sections du profil", "profil": "Profil", "copains": "Copains", "apps": "Apps" }
+    "tabs": { "label": "Sections du profil", "profil": "Profil", "copains": "Copains", "apps": "Apps", "options": "Options" }
   },
   "pages": {
     "options": "Options · Draille",

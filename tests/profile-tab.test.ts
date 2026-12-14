@@ -10,6 +10,12 @@ describe('My profile tabs (#2366)', () => {
     expect(parseProfileTab(undefined)).toBe('profil');
     expect(parseProfileTab('nope')).toBe('profil');
   });
+  it('options is the 4th tab and /compte redirects to it (#2394)', () => {
+    expect(parseProfileTab('options')).toBe('options');
+    const src = readFileSync('src/app/(private)/compte/page.tsx', 'utf8');
+    expect(src).toContain('/profil?onglet=options');
+    expect(src).toContain('&supprimer=1');
+  });
   it('/copains redirects to the friends tab', () => {
     expect(readFileSync('src/app/(private)/copains/page.tsx', 'utf8')).toContain("redirect('/profil?onglet=copains')");
   });

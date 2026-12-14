@@ -1,44 +1,9 @@
-import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
-import { getDb } from '@/db';
-import { AppNav } from '@/components/app-nav';
-import { AccountOptions } from '@/components/account/account-options';
-import { PageHeader } from '@/components/page-header';
-import { requireUser } from '@/lib/current-user';
-import { getDefaultOutingVisibility, getDefaultTrackVisibility, getCharte } from '@/lib/user-profile';
-import { config } from '@/lib/config';
-import { isAdmin } from '@/lib/admin';
-import { duplicatesOf } from '@/lib/federation/duplicates';
-import { upcomingOwnedOutings } from '@/lib/federation/cleanup';
+import { redirect } from 'next/navigation';
 
 export const dynamic = 'force-dynamic';
-export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await getTranslations('pages'))('options'), robots: { index: false, follow: false } };
-}
 
-// Options page (#1992): settings that used to crowd the user menu.
+// Options moved to the 4th tab of My profile (#2394); `/compte` stays valid (old links, post-merge delete offer #1978).
 export default async function Page({ searchParams }: { searchParams: Promise<{ supprimer?: string }> }) {
   const sp = await searchParams;
-  const user = await requireUser();
-  const t = await getTranslations('accountOptions');
-  const { db } = getDb();
-  return (
-    <>
-      <main className="mx-auto flex w-full max-w-2xl flex-col gap-5 px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] lg:pt-16 pb-[calc(var(--spacing-nav)+2rem+env(safe-area-inset-bottom))] lg:pl-[calc(var(--spacing-rail)+1rem)]">
-        <PageHeader title={t('title')} />
-        <AccountOptions
-          charte={getCharte(db, user.id)}
-          outingVisibility={getDefaultOutingVisibility(db, user.id)}
-          drawnTrackVisibility={getDefaultTrackVisibility(db, user.id, 'drawn')}
-          importedTrackVisibility={getDefaultTrackVisibility(db, user.id, 'imported')}
-          isAdmin={isAdmin(user)}
-          sourceUrl={config.sourceUrl}
-          duplicates={duplicatesOf(db, user.id)}
-          upcoming={upcomingOwnedOutings(db, user.id)}
-          deleteOpen={sp.supprimer === '1'}
-        />
-      </main>
-      <AppNav />
-    </>
-  );
+  redirect(`/profil?onglet=options${sp.supprimer === '1' ? '&supprimer=1' : ''}`);
 }

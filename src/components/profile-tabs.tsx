@@ -3,11 +3,11 @@ import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 import { PROFILE_TABS, type ProfileTab } from '@/lib/profile-tab';
 
-/** Tab bar of "My profile" (#2366): plain links (`?onglet=`), shareable and reloadable; 3 equal columns, ≥ 48 px tall. */
+/** Tab bar of "My profile" (#2366): plain links (`?onglet=`), shareable and reloadable; 4 equal columns, ≥ 48 px tall. */
 export function ProfileTabs({ current }: { current: ProfileTab }) {
   const t = useTranslations('myProfile.tabs');
   return (
-    <nav role="tablist" aria-label={t('label')} className="grid grid-cols-3 gap-1 rounded-2xl border border-border bg-muted p-1">
+    <nav role="tablist" aria-label={t('label')} className="grid grid-cols-4 gap-1 rounded-2xl border border-border bg-muted p-1">
       {PROFILE_TABS.map((id) => (
         <Link
           key={id}

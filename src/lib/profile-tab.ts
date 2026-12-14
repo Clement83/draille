@@ -1,4 +1,4 @@
-export const PROFILE_TABS = ['profil', 'copains', 'apps'] as const;
+export const PROFILE_TABS = ['profil', 'copains', 'apps', 'options'] as const;
 export type ProfileTab = (typeof PROFILE_TABS)[number];
 
 /** `?onglet=` value → tab; anything unknown falls back to `profil` (#2366). */
