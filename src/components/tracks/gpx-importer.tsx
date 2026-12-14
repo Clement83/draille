@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, FileUp } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLocale, useTranslations } from 'next-intl';
@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 import { TrackVisibilityChips, type TrackVisibilityValue } from './track-visibility';
 import { IMPORT_ORIGINS } from '@/lib/tracks/import-origins';
 import type { TrackGeometry } from '@/lib/geo/types';
+import { takePendingImport } from '@/lib/tracks/pending-import';
 
 type Item = {
   key: string;
@@ -133,6 +134,13 @@ export function GpxImporter({ defaultVisibility }: { defaultVisibility: TrackVis
   const [busy, setBusy] = useState(false);
   const [items, setItems] = useState<Item[]>([]);
   const [fileErrors, setFileErrors] = useState<{ file: string; error: string }[]>([]);
+
+  // Files dropped on the map (MapFileDrop): analysed on arrival, as if dropped here.
+  useEffect(() => {
+    const dropped = takePendingImport();
+    if (dropped.length) void analyse(dropped);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on mount
+  }, []);
 
   async function analyse(list: FileList | File[]) {
     const files = Array.from(list);

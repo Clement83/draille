@@ -951,6 +951,8 @@
     "source": "Source: {source}"
   },
   "explorer": {
+    "dropToImport": "Import the track",
+    "dropNotTrack": "Only .gpx, .kml and .kmz files can be imported",
     "clusterLabel": "{n, plural, one {# route} other {# routes}}",
     "startLabel": "Route start, {difficulty}",
     "unrated": "unrated",

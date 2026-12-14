@@ -30,6 +30,7 @@ import { haversine } from '@/lib/geo/distance';
 import { DESKTOP, useMediaQuery } from '@/lib/use-media-query';
 import { cn } from '@/lib/utils';
 import { FiltersForm } from './filters-form';
+import { MapFileDrop } from './map-file-drop';
 import { useMapColors } from './use-map-colors';
 import { TrackTip, useTrackTip } from '@/components/map/track-tip';
 import { StartMarkers, useStartItems, type StartItem } from '@/components/map/start-markers';
@@ -430,6 +431,7 @@ export function TrackExplorer({ home, signedIn = true, federated = false }: { ho
 
   return (
     <>
+      {signedIn && <MapFileDrop />}
       <BaseMap
         lat={initialView?.lat ?? home.lat}
         lon={initialView?.lng ?? home.lon}

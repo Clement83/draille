@@ -951,6 +951,8 @@
     "source": "Source : {source}"
   },
   "explorer": {
+    "dropToImport": "Importer la trace",
+    "dropNotTrack": "Seuls les fichiers .gpx, .kml et .kmz s’importent",
     "clusterLabel": "{n, plural, one {# trace} other {# traces}}",
     "startLabel": "Départ de trace, {difficulty}",
     "unrated": "non classée",
