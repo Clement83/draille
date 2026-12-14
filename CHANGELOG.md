@@ -7,6 +7,11 @@ Each release ticket writes the `## [X.Y.Z] - YYYY-MM-DD` section from the conven
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-14
+
+### Changed
+- The profile form is always shown on "My profile"; "My stats" and "Options" moved to the user menu.
+
 ## [0.17.1] - 2026-12-14
 
 ### Fixed
