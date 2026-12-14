@@ -7,7 +7,7 @@
 name: singletrack-fedtest
 
 x-app: &app
-  image: ${SINGLETRACK_REGISTRY:-ghcr.io/clement83}/singletrack:${FED_TAG:-latest}
+  image: ${DRAILLE_REGISTRY:-${SINGLETRACK_REGISTRY:-ghcr.io/clement83}}/draille:${FED_TAG:-latest}
   restart: unless-stopped
   user: "${APP_UID:-1000}:${APP_GID:-1000}"
   depends_on: [brouter]
@@ -43,7 +43,7 @@ services:
 
   # One routing engine for both, reading the main instance's tiles (read-only). No published port.
   brouter:
-    image: ${SINGLETRACK_REGISTRY:-ghcr.io/clement83}/singletrack-brouter:${FED_TAG:-latest}
+    image: ${DRAILLE_REGISTRY:-${SINGLETRACK_REGISTRY:-ghcr.io/clement83}}/draille-brouter:${FED_TAG:-latest}
     restart: unless-stopped
     volumes:
       - ${BROUTER_SEGMENTS:-../data/brouter/segments}:/segments:ro
@@ -58,7 +58,7 @@ services:
   #   docker compose run --rm tools-fed1 npm run sync:osm -- 83
   tools-fed1:
     profiles: ["tools"]
-    image: ${SINGLETRACK_REGISTRY:-ghcr.io/clement83}/singletrack-tools:${FED_TAG:-latest}
+    image: ${DRAILLE_REGISTRY:-${SINGLETRACK_REGISTRY:-ghcr.io/clement83}}/draille-tools:${FED_TAG:-latest}
     user: "${APP_UID:-1000}:${APP_GID:-1000}"
     env_file: fed1.env
     environment: { DATABASE_URL: /app/data/singletrack.db, BROUTER_URL: "http://brouter:17777", HOME: /tmp }
@@ -66,7 +66,7 @@ services:
 
   tools-fed2:
     profiles: ["tools"]
-    image: ${SINGLETRACK_REGISTRY:-ghcr.io/clement83}/singletrack-tools:${FED_TAG:-latest}
+    image: ${DRAILLE_REGISTRY:-${SINGLETRACK_REGISTRY:-ghcr.io/clement83}}/draille-tools:${FED_TAG:-latest}
     user: "${APP_UID:-1000}:${APP_GID:-1000}"
     env_file: fed2.env
     environment: { DATABASE_URL: /app/data/singletrack.db, BROUTER_URL: "http://brouter:17777", HOME: /tmp }

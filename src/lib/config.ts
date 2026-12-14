@@ -22,7 +22,7 @@ export const config = {
   /** BRouter (#1340): `brouter` service of the docker-compose file, never exposed. */
   brouterUrl: process.env.BROUTER_URL ?? 'http://brouter:17777',
   /** "Source code" link (AGPL §13, #1472): public repository by default, to override for a modified version. */
-  sourceUrl: process.env.SOURCE_URL || 'https://github.com/Clement83/singletrack',
+  sourceUrl: process.env.SOURCE_URL || 'https://github.com/Clement83/draille',
   /** Semver version of the application (#1485), injected at build time from package.json (next.config.mjs). */
   version: process.env.APP_VERSION || 'dev',
   /** Sources actives (#1473). */

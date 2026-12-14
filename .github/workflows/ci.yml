@@ -60,14 +60,14 @@ jobs:
           target: runner
           push: false
           load: true
-          tags: singletrack:ci
+          tags: draille:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
       # Smoke test (#1482): the image starts on a sample database, /api/health, /login FR/EN, public /t/<slug> redirect.
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: SMOKE_IMAGE=singletrack:ci ./scripts/smoke-docker.sh
+      - run: SMOKE_IMAGE=draille:ci ./scripts/smoke-docker.sh
 
   # Install test (#1484): distribution compose.yml + init-env.sh on freshly built images.
   install:
@@ -82,7 +82,7 @@ jobs:
           context: .
           target: release
           load: true
-          tags: local/singletrack:ci
+          tags: local/draille:ci
           cache-from: type=gha,scope=install-app
           cache-to: type=gha,mode=max,scope=install-app
       - uses: docker/build-push-action@v6
@@ -90,11 +90,11 @@ jobs:
           context: .
           target: runner
           load: true
-          tags: local/singletrack-tools:ci
+          tags: local/draille-tools:ci
           cache-from: type=gha
       - uses: docker/build-push-action@v6
         with:
           context: brouter
           load: true
-          tags: local/singletrack-brouter:ci
-      - run: SINGLETRACK_REGISTRY=local SINGLETRACK_TAG=ci ./scripts/install-test.sh
+          tags: local/draille-brouter:ci
+      - run: DRAILLE_REGISTRY=local DRAILLE_TAG=ci ./scripts/install-test.sh

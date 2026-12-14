@@ -4,7 +4,7 @@ name: Images
 # Never from a pull request (no pull_request trigger); only GITHUB_TOKEN is used.
 #
 # Speed (#1673): each architecture builds on a native runner (no QEMU emulation), pushes by digest, then a merge job
-# assembles the multi-arch manifests. `singletrack` (target release) and `singletrack-tools` (target runner) build in
+# assembles the multi-arch manifests. `draille` (target release) and `draille-tools` (target runner) build in
 # the same job so the second one reuses the `builder` stage.
 on:
   push:
@@ -50,7 +50,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - id: app
-        name: singletrack (target release)
+        name: draille (target release)
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -59,8 +59,9 @@ jobs:
           platforms: ${{ matrix.platform }}
           labels: |
             org.opencontainers.image.licenses=AGPL-3.0-or-later
-            org.opencontainers.image.title=singletrack
-          outputs: type=image,name=${{ env.REGISTRY }}/${{ env.OWNER }}/singletrack,push-by-digest=true,name-canonical=true,push=true
+            org.opencontainers.image.source=https://github.com/Clement83/draille
+            org.opencontainers.image.title=draille
+          outputs: type=image,name=${{ env.REGISTRY }}/${{ env.OWNER }}/draille,push-by-digest=true,name-canonical=true,push=true
           provenance: true
           sbom: true
           cache-from: type=gha,scope=app-${{ matrix.arch }}
@@ -68,7 +69,7 @@ jobs:
 
       # Same builder instance and same build cache as the step above: the `builder` stage is not rebuilt.
       - id: tools
-        name: singletrack-tools (target runner)
+        name: draille-tools (target runner)
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -77,14 +78,15 @@ jobs:
           platforms: ${{ matrix.platform }}
           labels: |
             org.opencontainers.image.licenses=AGPL-3.0-or-later
-            org.opencontainers.image.title=singletrack-tools
-          outputs: type=image,name=${{ env.REGISTRY }}/${{ env.OWNER }}/singletrack-tools,push-by-digest=true,name-canonical=true,push=true
+            org.opencontainers.image.source=https://github.com/Clement83/draille
+            org.opencontainers.image.title=draille-tools
+          outputs: type=image,name=${{ env.REGISTRY }}/${{ env.OWNER }}/draille-tools,push-by-digest=true,name-canonical=true,push=true
           provenance: true
           sbom: true
           cache-from: type=gha,scope=app-${{ matrix.arch }}
 
       - id: brouter
-        name: singletrack-brouter
+        name: draille-brouter
         uses: docker/build-push-action@v6
         with:
           context: brouter
@@ -92,8 +94,9 @@ jobs:
           platforms: ${{ matrix.platform }}
           labels: |
             org.opencontainers.image.licenses=AGPL-3.0-or-later
-            org.opencontainers.image.title=singletrack-brouter
-          outputs: type=image,name=${{ env.REGISTRY }}/${{ env.OWNER }}/singletrack-brouter,push-by-digest=true,name-canonical=true,push=true
+            org.opencontainers.image.source=https://github.com/Clement83/draille
+            org.opencontainers.image.title=draille-brouter
+          outputs: type=image,name=${{ env.REGISTRY }}/${{ env.OWNER }}/draille-brouter,push-by-digest=true,name-canonical=true,push=true
           provenance: true
           sbom: true
           cache-from: type=gha,scope=brouter-${{ matrix.arch }}
@@ -106,9 +109,9 @@ jobs:
           BROUTER: ${{ steps.brouter.outputs.digest }}
         run: |
           mkdir -p digests
-          echo "$APP" > digests/singletrack
-          echo "$TOOLS" > digests/singletrack-tools
-          echo "$BROUTER" > digests/singletrack-brouter
+          echo "$APP" > digests/draille
+          echo "$TOOLS" > digests/draille-tools
+          echo "$BROUTER" > digests/draille-brouter
       - uses: actions/upload-artifact@v4
         with:
           name: digests-${{ matrix.arch }}
@@ -127,7 +130,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: [singletrack, singletrack-tools, singletrack-brouter]
+        image: [draille, draille-tools, draille-brouter]
     steps:
       - uses: actions/download-artifact@v4
         with:

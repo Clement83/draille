@@ -1,10 +1,10 @@
 name: singletrack
 services:
   # Production (#1670): image published by CI (GHCR), nothing built locally. The version is pinned by
-  # SINGLETRACK_TAG in .env (`edge` = latest push to main, `X.Y.Z` = release); only a release ticket changes it.
+  # DRAILLE_TAG (or the old SINGLETRACK_TAG) in .env (`edge` = latest push to main, `X.Y.Z` = release); only a release ticket changes it.
   #   docker compose -f docker-compose.yml pull app brouter && docker compose -f docker-compose.yml up -d app brouter
   app:
-    image: ${SINGLETRACK_REGISTRY:-ghcr.io/clement83}/singletrack:${SINGLETRACK_TAG:-latest}
+    image: ${DRAILLE_REGISTRY:-${SINGLETRACK_REGISTRY:-ghcr.io/clement83}}/draille:${DRAILLE_TAG:-${SINGLETRACK_TAG:-latest}}
     # Same user as the owner of ./data (database, photos, backups).
     user: "${APP_UID:-1000}:${APP_GID:-1000}"
     restart: unless-stopped
@@ -87,7 +87,7 @@ services:
 
   # Mountain-bike routing engine (#1340): only called by `app`, no published port. Published image (#1670), same tag as `app`.
   brouter:
-    image: ${SINGLETRACK_REGISTRY:-ghcr.io/clement83}/singletrack-brouter:${SINGLETRACK_TAG:-latest}
+    image: ${DRAILLE_REGISTRY:-${SINGLETRACK_REGISTRY:-ghcr.io/clement83}}/draille-brouter:${DRAILLE_TAG:-${SINGLETRACK_TAG:-latest}}
     restart: unless-stopped
     volumes:
       - ./data/brouter/segments:/segments:ro
@@ -103,7 +103,7 @@ services:
   #   docker compose -f docker-compose.yml run --rm tools npm run sync:osm -- 83
   # Offline pack worker (#1749): runs the builds/refreshes queued from /admin/offline, one at a time (tools image: pmtiles CLI).
   offline-worker:
-    image: ${SINGLETRACK_REGISTRY:-ghcr.io/clement83}/singletrack-tools:${SINGLETRACK_TAG:-latest}
+    image: ${DRAILLE_REGISTRY:-${SINGLETRACK_REGISTRY:-ghcr.io/clement83}}/draille-tools:${DRAILLE_TAG:-${SINGLETRACK_TAG:-latest}}
     command: ["node", "node_modules/.bin/tsx", "scripts/offline-worker.ts"]  # direct: npm run does not forward SIGTERM
     restart: unless-stopped
     user: "${APP_UID:-1000}:${APP_GID:-1000}"
@@ -122,7 +122,7 @@ services:
 
   tools:
     profiles: [tools]
-    image: ${SINGLETRACK_REGISTRY:-ghcr.io/clement83}/singletrack-tools:${SINGLETRACK_TAG:-latest}
+    image: ${DRAILLE_REGISTRY:-${SINGLETRACK_REGISTRY:-ghcr.io/clement83}}/draille-tools:${DRAILLE_TAG:-${SINGLETRACK_TAG:-latest}}
     user: "${APP_UID:-1000}:${APP_GID:-1000}"
     env_file: .env
     environment:

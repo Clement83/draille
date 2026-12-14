@@ -2,12 +2,12 @@
 # Smoke test of the production image (#1482): builds the `runner` target, starts it on a sample
 # database and runs scripts/smoke.mjs. Used by CI; can be run locally (needs Docker).
 #   ./scripts/smoke-docker.sh            # construit l'image
-#   SMOKE_IMAGE=singletrack:ci ./scripts/smoke-docker.sh   # image already built
+#   SMOKE_IMAGE=draille:ci ./scripts/smoke-docker.sh   # image already built
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-IMAGE="${SMOKE_IMAGE:-singletrack-smoke:local}"
-NAME="singletrack-smoke-$$"
+IMAGE="${SMOKE_IMAGE:-draille-smoke:local}"
+NAME="draille-smoke-$$"
 PORT="${SMOKE_PORT:-3799}"
 [ -n "${SMOKE_IMAGE:-}" ] || docker build --target runner -t "$IMAGE" .
 

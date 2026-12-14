@@ -9,8 +9,8 @@ Every command runs inside the containers; nothing needs to be installed on the h
 The `compose.yml` file at the root is the **distribution** compose file: it uses the published images and builds nothing.
 
 ```bash
-mkdir singletrack && cd singletrack && mkdir scripts
-B=https://raw.githubusercontent.com/Clement83/singletrack/main
+mkdir draille && cd draille && mkdir scripts
+B=https://raw.githubusercontent.com/Clement83/draille/main
 curl -fsSLO $B/compose.yml && curl -fsSLO $B/.env.example
 curl -fsSL $B/scripts/init-env.sh -o scripts/init-env.sh && chmod +x scripts/init-env.sh
 ./scripts/init-env.sh https://mtb.example.org     # .env + secrets + ./data (without an argument: edit BETTER_AUTH_URL)
@@ -19,8 +19,8 @@ docker compose run --rm tools npm run user:create -- --email you@example.org --n
 ```
 
 - **BRouter tiles**: on first start, the `brouter-init` service downloads the tiles listed in `BROUTER_TILES` (`france` ≈ 770 MB by default, `home` = the tile of the home point, a list such as `E5_N40,W5_N40`, or `none`), then stops; tiles already present are kept. Without a tile (or if the download fails), the editor falls back to straight lines; run `docker compose up -d` again to retry.
-- **Track syncs** (manual, idempotent): `docker compose run --rm tools npm run sync:osm -- 83 06`, `sync:singles`, `sync:geotrek`. The `tools` service (`tools` profile, `singletrack-tools` image) contains the scripts; it shares `./data` with the application.
-- **Update**: back up `./data` and `.env` (see §6), then `docker compose pull && docker compose up -d`. Pinned version: `SINGLETRACK_TAG=X.Y.Z` in `.env` (`edge` = latest commit on `main`).
+- **Track syncs** (manual, idempotent): `docker compose run --rm tools npm run sync:osm -- 83 06`, `sync:singles`, `sync:geotrek`. The `tools` service (`tools` profile, `draille-tools` image) contains the scripts; it shares `./data` with the application.
+- **Update**: back up `./data` and `.env` (see §6), then `docker compose pull && docker compose up -d`. Pinned version: `DRAILLE_TAG=X.Y.Z` in `.env` (the old name `SINGLETRACK_TAG` is still read) (`edge` = latest commit on `main`).
 - **Verification**: CI runs this path on every change (`scripts/install-test.sh`: `compose up --wait`, `/api/health`, `/login`, account creation, `down`), BRouter routing excepted.
 
 Sections 1 to 7 below describe the install **from source** (git clone, development compose file); the `.env` variables and sections 4 to 6 apply to both.
@@ -28,8 +28,8 @@ Sections 1 to 7 below describe the install **from source** (git clone, developme
 ## 1. Get the code and configure it
 
 ```bash
-git clone https://github.com/Clement83/singletrack.git
-cd singletrack
+git clone https://github.com/Clement83/draille.git
+cd draille
 cp .env.example .env
 ```
 
@@ -177,8 +177,8 @@ Migrations are applied on start. Read `CHANGELOG.md` if a `.env` change is annou
 
 The `.github/workflows/images.yml` workflow publishes, for `linux/amd64` and `linux/arm64` (built on native runners, with provenance + SBOM):
 
-- `ghcr.io/clement83/singletrack` (`release` target of the Dockerfile: standalone build without devDependencies, `node` user, data in `/app/data`);
-- `ghcr.io/clement83/singletrack-brouter` (custom profiles, without `.rd5` tiles);
-- `ghcr.io/clement83/singletrack-tools` (`runner` target, sync and account management scripts).
+- `ghcr.io/clement83/draille` (`release` target of the Dockerfile: standalone build without devDependencies, `node` user, data in `/app/data`);
+- `ghcr.io/clement83/draille-brouter` (custom profiles, without `.rd5` tiles);
+- `ghcr.io/clement83/draille-tools` (`runner` target, sync and account management scripts).
 
 Tags: `edge` on every push to `main`; `X.Y.Z`, `X.Y` and `latest` on a `vX.Y.Z` tag.

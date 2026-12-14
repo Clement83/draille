@@ -15,7 +15,7 @@ downloading segments, failed + retry), size / build date / segments, enable or d
 ## Build service (`offline-worker`, #1749)
 
 Buttons do not build anything in the web app: they queue a job (`offline_job` table) that the separate **`offline-worker`**
-service runs, one at a time. It uses the `singletrack-tools` image (it has the `pmtiles` CLI), shares `./data` with the app,
+service runs, one at a time. It uses the `draille-tools` image (it has the `pmtiles` CLI), shares `./data` with the app,
 writes a heartbeat every 10 s (older than 2 min: `/admin/offline` says the service is stopped and disables the buttons) and,
 at start-up, marks a job interrupted by a restart as failed. The web app never talks to Docker.
 

@@ -9,7 +9,7 @@ export const API_LIMITS = { minIntervalMs: 6_000, maxPerHour: 500 } as const;
 export const FILE_LIMITS = { minIntervalMs: 2_000, maxPerHour: 1_500, maxBytes: 5 * 1024 * 1024, timeoutMs: 30_000 } as const;
 export const MAX_ATTEMPTS = 4;
 
-const USER_AGENT = 'singletrack (+https://github.com/Clement83/singletrack)';
+const USER_AGENT = 'draille (+https://github.com/Clement83/draille)';
 
 export type ClientOptions = {
   apiKey: string;

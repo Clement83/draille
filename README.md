@@ -1,6 +1,6 @@
 # Draille
 
-[![CI](https://github.com/Clement83/singletrack/actions/workflows/ci.yml/badge.svg)](https://github.com/Clement83/singletrack/actions/workflows/ci.yml)
+[![CI](https://github.com/Clement83/draille/actions/workflows/ci.yml/badge.svg)](https://github.com/Clement83/draille/actions/workflows/ci.yml)
 
 Plan your mountain-bike rides: a trail map (metropolitan France, centred on the point of your choice, `HOME_LAT`/`HOME_LON`), a track editor, dated **outings** and invitation links that guests follow **without an account**. Interface in French and English, mobile first.
 
@@ -9,8 +9,8 @@ Plan your mountain-bike rides: a trail map (metropolitan France, centred on the 
 Install in four commands (Docker + Docker Compose, images published on GHCR):
 
 ```bash
-mkdir singletrack && cd singletrack && mkdir scripts
-B=https://raw.githubusercontent.com/Clement83/singletrack/main
+mkdir draille && cd draille && mkdir scripts
+B=https://raw.githubusercontent.com/Clement83/draille/main
 curl -fsSLO $B/compose.yml && curl -fsSLO $B/.env.example && curl -fsSL $B/scripts/init-env.sh -o scripts/init-env.sh && chmod +x scripts/init-env.sh   # 1. files
 ./scripts/init-env.sh http://IP-OR-DOMAIN:3700       # 2. creates .env and generates the secrets
 docker compose up -d                                 # 3. starts (BRouter tiles are downloaded on first start)

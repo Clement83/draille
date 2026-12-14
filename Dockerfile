@@ -43,7 +43,7 @@ RUN --mount=type=cache,target=/app/.next/cache,uid=1000,gid=1000 \
  && cp -r public .next/standalone/public \
  && mkdir -p data
 
-# Full image (`singletrack-tools`): keeps devDependencies and sources for one-off scripts (syncs, accounts)
+# Full image (`draille-tools`): keeps devDependencies and sources for one-off scripts (syncs, accounts)
 # and tests. Server = standalone build, non-root user.
 FROM builder AS runner
 # pmtiles CLI (#1738): `offline:build` extracts a region from the Protomaps build. Tools image only.

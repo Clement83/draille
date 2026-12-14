@@ -26,14 +26,14 @@ docker compose -f docker-compose.yml exec app-dev npm run tokens:check      # to
 docker compose -f docker-compose.yml --profile e2e run --rm e2e             # Playwright e2e (#1523, Chromium in a container, desktop mouse)
 ./scripts/smoke-docker.sh                         # smoke test of the production image (host, Docker required)
 docker compose -f docker-compose.yml run --rm tools npm run elevation:recompute  # #1519: IGN re-elevation + elevation gain recomputed; --dry-run, --force; automatic backup in data/backups
-docker compose -f docker-compose.yml run --rm tools npm run sync:osm        # syncs, user:create…: `singletrack-tools` image (same tag as production)
+docker compose -f docker-compose.yml run --rm tools npm run sync:osm        # syncs, user:create…: `draille-tools` image (same tag as production)
 docker compose -f docker-compose.yml exec app-dev npx tsx scripts/federation-merge.ts  # #1979: account merge A→B end to end (2 instances + fake Mastodon, no email in federated traffic); KNOWN GAP lines = open tickets
 ./scripts/get-brouter-segments.sh                 # BRouter segments (≈ 770 MB for France)
 ```
 
 - Conteneurs de dev/test `app-dev` et `e2e-session` (#1963) : arrêtés la plupart du temps, **normal**. Ils rejoignent le réseau par défaut du projet (`singletrack_default`, pas de `network_mode: bridge`, pas de réseau dédié) : rien à configurer dans le compose, vérifier avec `docker inspect`.
 
-All code runs in containers. **`docker-compose.yml` = compose file of the maintainer's dev/production instance (production on the published images, `app-dev`, e2e, `tools`); `compose.yml` = distribution compose file, which wins without `-f`: use `docker compose -f docker-compose.yml …` or `COMPOSE_FILE=docker-compose.yml` in `.env`.** Production (`app`, `brouter`) is **never built locally**: it pulls `ghcr.io/clement83/singletrack:${SINGLETRACK_TAG}` (#1670), see "Releases" below. Images build in about a minute (#1673: no `chown -R`, npm and Next.js build caches, generated output excluded by `.dockerignore`). Health: `GET /api/health`.
+All code runs in containers. **`docker-compose.yml` = compose file of the maintainer's dev/production instance (production on the published images, `app-dev`, e2e, `tools`); `compose.yml` = distribution compose file, which wins without `-f`: use `docker compose -f docker-compose.yml …` or `COMPOSE_FILE=docker-compose.yml` in `.env`.** Production (`app`, `brouter`) is **never built locally**: it pulls `ghcr.io/clement83/draille:${DRAILLE_TAG}` (#1670; images named `singletrack*` up to v0.16.0, #2375; `SINGLETRACK_TAG`/`SINGLETRACK_REGISTRY` are still read when the `DRAILLE_*` ones are absent), see "Releases" below. Images build in about a minute (#1673: no `chown -R`, npm and Next.js build caches, generated output excluded by `.dockerignore`). Health: `GET /api/health`.
 
 **Dev (`app-dev`): page reloading in a loop (#1570)** — "[Fast Refresh] rebuilding" with no code change, chunk 404, endless reload. Observed cause: stale Turbopack state in the `next_cache_dev` volume (`/app/.next` of `app-dev`), not the databases in `data/` (SQLite writes measured: no recompilation; a change in `src/` does hot reload). Fix: `docker compose stop app-dev && docker run --rm -v singletrack_next_cache_dev:/n alpine sh -c 'rm -rf /n/* /n/.[!.]*' && docker compose --profile dev up -d app-dev`. `<body>` has `suppressHydrationWarning` (browser extensions that add classes/attributes to it).
 
@@ -125,9 +125,9 @@ Production runs **only** on images published by CI (`.github/workflows/images.ym
 3. Set `version` in `package.json` and `package-lock.json` (`npm version X.Y.Z --no-git-tag-version` in `app-dev`).
 4. Move `## [Unreleased]` in `CHANGELOG.md` to `## [X.Y.Z] - YYYY-MM-DD`, grouped by `Added` / `Changed` / `Fixed` / `Removed`, written for users, in English; leave an empty `## [Unreleased]` above it.
 5. Commit `chore(release): vX.Y.Z`, tag `git tag -a vX.Y.Z -m "vX.Y.Z"`, push `main` and the tag (`git push origin main vX.Y.Z`).
-6. Wait until the **Images** and **Release** workflows are green for the tag (GitHub API: `/repos/<owner>/singletrack/actions/runs?event=push&branch=vX.Y.Z`). The Release workflow fails if the tag does not match `package.json` or the CHANGELOG section is missing.
-7. Deploy the published images (instance-specific steps: `AGENTS.local.md`; installation-specific post-release steps: see `AGENTS.local.md` too): pin `SINGLETRACK_TAG=X.Y.Z`, `pull`, `up -d`, healthcheck green, `/api/health` returns the new version.
-8. **Rollback**: set `SINGLETRACK_TAG` back to the previous version, `pull`, `up -d`. Migrations only move forward: if the release added one, check that the previous version still starts before rolling back (otherwise restore the database backup taken before the deploy).
+6. Wait until the **Images** and **Release** workflows are green for the tag (GitHub API: `/repos/<owner>/draille/actions/runs?event=push&branch=vX.Y.Z`). The Release workflow fails if the tag does not match `package.json` or the CHANGELOG section is missing.
+7. Deploy the published images (instance-specific steps: `AGENTS.local.md`; installation-specific post-release steps: see `AGENTS.local.md` too): pin `DRAILLE_TAG=X.Y.Z`, `pull`, `up -d`, healthcheck green, `/api/health` returns the new version.
+8. **Rollback**: set `DRAILLE_TAG` back to the previous version, `pull`, `up -d`. Migrations only move forward: if the release added one, check that the previous version still starts before rolling back (otherwise restore the database backup taken before the deploy).
 
 Never move or delete a published tag; a bad release is fixed by a new patch release.
 
@@ -137,7 +137,7 @@ One test per behaviour, in `tests/`. Coverage measured on `src/lib`, `src/app/ap
 
 ## MEP
 
-Procedure followed by the devops agent when AgentFlow serves the release (MEP) of an epic of singletrack. It applies the "Releases" rules above with exact commands. Instance-specific facts (server paths, `.env`, fed-test) are in `AGENTS.local.md`: read it first. Production is the `app`/`brouter`/`offline-worker` services of `docker-compose.yml`, pinned by `SINGLETRACK_TAG` in `.env`; nothing is built on the server. Never `down -v`, never delete a tag, never `push --force`.
+Procedure followed by the devops agent when AgentFlow serves the release (MEP) of an epic of singletrack. It applies the "Releases" rules above with exact commands. Instance-specific facts (server paths, `.env`, fed-test) are in `AGENTS.local.md`: read it first. Production is the `app`/`brouter`/`offline-worker` services of `docker-compose.yml`, pinned by `DRAILLE_TAG` in `.env` (old name `SINGLETRACK_TAG`, still read as a fallback); nothing is built on the server. Never `down -v`, never delete a tag, never `push --force`.
 
 ### 1. Nothing to publish?
 
@@ -147,7 +147,7 @@ List the files touched by the epic: `git log --name-only --format= --grep '#<id>
 
 - `git status --short` empty and `git branch --show-current` is `main`. Otherwise `blocked`: uncommitted work is not the MEP's to commit.
 - Green on `app-dev` (`docker compose --profile dev up -d app-dev`, then `docker compose stop app-dev` at the end): `docker compose exec app-dev npm test`, `docker compose exec app-dev npm run lint`, `docker compose exec app-dev npx tsc --noEmit`, `docker compose exec app-dev npm run tokens:check`, `docker compose --profile e2e run --rm e2e`. Any failure = `blocked` with the output; nothing has been pushed yet.
-- Production healthy before touching it: `docker compose ps` (`app`, `brouter`, `offline-worker` healthy) and `curl -s http://localhost:3700/api/health` returns `"status":"ok"`. Note the version in service: `grep ^SINGLETRACK_TAG= .env` (the rollback target, called `OLD` below).
+- Production healthy before touching it: `docker compose ps` (`app`, `brouter`, `offline-worker` healthy) and `curl -s http://localhost:3700/api/health` returns `"status":"ok"`. Note the version in service: `grep -E '^(DRAILLE|SINGLETRACK)_TAG=' .env` (`DRAILLE_TAG` wins) (the rollback target, called `OLD` below).
 - **Database backup** (hot, consistent), with `X.Y.Z` = the new version chosen in step 3:
   ```bash
   docker compose exec app node -e "require('better-sqlite3')('/app/data/singletrack.db').backup('/app/data/backups/pre-vX.Y.Z.db').then(()=>console.log('ok'))"
@@ -172,14 +172,15 @@ git push origin main vX.Y.Z
 If the push is refused, stop: `blocked`, nothing is deployed. Wait for CI (public API, no token; poll every minute, 45 min at most):
 
 ```bash
-curl -s "https://api.github.com/repos/Clement83/singletrack/actions/runs?event=push&branch=vX.Y.Z" | python3 -c "import sys,json;print([(r['name'],r['status'],r['conclusion']) for r in json.load(sys.stdin)['workflow_runs']])"
+curl -s "https://api.github.com/repos/Clement83/draille/actions/runs?event=push&branch=vX.Y.Z" | python3 -c "import sys,json;print([(r['name'],r['status'],r['conclusion']) for r in json.load(sys.stdin)['workflow_runs']])"
 ```
 
 Both **Images** and **Release** must be `completed`/`success`. Release fails if the tag differs from `package.json` or the CHANGELOG section is missing: fix with a new patch version, never move the tag. Then deploy:
 
 ```bash
 cp .env data/backups/env-pre-vX.Y.Z.bak                              # keep the old .env (secrets, OLD tag)
-sed -i 's/^SINGLETRACK_TAG=.*/SINGLETRACK_TAG=X.Y.Z/' .env
+grep -q '^DRAILLE_TAG=' .env || echo 'DRAILLE_TAG=' >> .env
+sed -i 's/^DRAILLE_TAG=.*/DRAILLE_TAG=X.Y.Z/' .env
 docker compose pull app brouter offline-worker
 docker compose up -d app brouter offline-worker
 ```
@@ -214,9 +215,11 @@ A wrong version, an unhealthy service or an error in the logs triggers the rollb
 Production (`OLD` = the tag noted in step 2):
 
 ```bash
-sed -i 's/^SINGLETRACK_TAG=.*/SINGLETRACK_TAG=OLD/' .env
+sed -i 's/^DRAILLE_TAG=.*/DRAILLE_TAG=OLD/' .env
 docker compose pull app brouter offline-worker && docker compose up -d app brouter offline-worker
 ```
+
+`OLD` ≤ 0.16.0: those images are named `singletrack*`, the current compose files point to `draille*`. Roll back with the compose file of that tag: `git show vOLD:docker-compose.yml > /tmp/compose-OLD.yml` and run the same `pull`/`up -d` with `-f /tmp/compose-OLD.yml` (it reads `SINGLETRACK_TAG`, set it to `OLD`).
 
 Migrations only move forward. If the release added one (`git diff vOLD..vX.Y.Z --stat -- src/db/migrations`) and `app` does not start on `OLD` (`docker compose logs --tail 50 app`): `docker compose stop app`, move `data/singletrack.db` and its `-wal`/`-shm` files aside (`mv data/singletrack.db data/singletrack.db.failed-X.Y.Z`), copy `data/backups/pre-vX.Y.Z.db` to `data/singletrack.db`, `docker compose up -d app`. Redo step 4 against `OLD`. fed-test: put the old `FED_TAG` back, `pull`, `up -d` (restore `pre-X.Y.Z.db` if a migration was added). Then answer `blocked` with the cause and "rollback done". The tag and the GitHub Release stay published (never move or delete them): the fix is a new patch release.
 

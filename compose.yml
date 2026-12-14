@@ -1,16 +1,16 @@
-# Singletrack — DISTRIBUTION compose file (#1484). Images published on GHCR, no `build:`.
+# Draille — DISTRIBUTION compose file (#1484). Images published on GHCR, no `build:`.
 # (The repository's `docker-compose.yml` is the development compose file: mounted code, `next dev`.)
 #
 # Quick start: README.md · full guide: docs/install.md
 #   ./scripts/init-env.sh https://mtb.example.org   # creates .env + secrets + ./data
 #   docker compose up -d
 #
-# Variables read from .env (compose interpolation): APP_PORT, APP_UID/APP_GID, BROUTER_TILES, SINGLETRACK_TAG.
+# Variables read from .env (compose interpolation): APP_PORT, APP_UID/APP_GID, BROUTER_TILES, DRAILLE_TAG (old name SINGLETRACK_TAG still read).
 name: singletrack
 
 services:
   app:
-    image: ${SINGLETRACK_REGISTRY:-ghcr.io/clement83}/singletrack:${SINGLETRACK_TAG:-latest}
+    image: ${DRAILLE_REGISTRY:-${SINGLETRACK_REGISTRY:-ghcr.io/clement83}}/draille:${DRAILLE_TAG:-${SINGLETRACK_TAG:-latest}}
     restart: unless-stopped
     # Same user as the owner of ./data: the database and photos stay readable and easy to back up.
     user: "${APP_UID:-1000}:${APP_GID:-1000}"
@@ -40,7 +40,7 @@ services:
   # Downloads the BRouter tiles of BROUTER_TILES on first start only (tiles already present are
   # kept), then stops. A network failure does not prevent start-up: run `docker compose up -d` again.
   brouter-init:
-    image: ${SINGLETRACK_REGISTRY:-ghcr.io/clement83}/singletrack-brouter:${SINGLETRACK_TAG:-latest}
+    image: ${DRAILLE_REGISTRY:-${SINGLETRACK_REGISTRY:-ghcr.io/clement83}}/draille-brouter:${DRAILLE_TAG:-${SINGLETRACK_TAG:-latest}}
     user: "${APP_UID:-1000}:${APP_GID:-1000}"
     restart: "no"
     entrypoint: ["/brouter/fetch-segments.sh"]
@@ -53,7 +53,7 @@ services:
 
   # Mountain-bike routing engine: only called by `app`, no published port.
   brouter:
-    image: ${SINGLETRACK_REGISTRY:-ghcr.io/clement83}/singletrack-brouter:${SINGLETRACK_TAG:-latest}
+    image: ${DRAILLE_REGISTRY:-${SINGLETRACK_REGISTRY:-ghcr.io/clement83}}/draille-brouter:${DRAILLE_TAG:-${SINGLETRACK_TAG:-latest}}
     restart: unless-stopped
     depends_on:
       brouter-init:
@@ -73,7 +73,7 @@ services:
   # Offline pack worker (#1749): runs the builds/refreshes queued from /admin/offline, one at a time (tools image: pmtiles CLI).
   offline-worker:
     profiles: ["offline"]  # opt-in: `docker compose --profile offline up -d` (packs are off by default)
-    image: ${SINGLETRACK_REGISTRY:-ghcr.io/clement83}/singletrack-tools:${SINGLETRACK_TAG:-latest}
+    image: ${DRAILLE_REGISTRY:-${SINGLETRACK_REGISTRY:-ghcr.io/clement83}}/draille-tools:${DRAILLE_TAG:-${SINGLETRACK_TAG:-latest}}
     command: ["node", "node_modules/.bin/tsx", "scripts/offline-worker.ts"]  # direct: npm run does not forward SIGTERM
     restart: unless-stopped
     user: "${APP_UID:-1000}:${APP_GID:-1000}"
@@ -86,7 +86,7 @@ services:
 
   tools:
     profiles: ["tools"]
-    image: ${SINGLETRACK_REGISTRY:-ghcr.io/clement83}/singletrack-tools:${SINGLETRACK_TAG:-latest}
+    image: ${DRAILLE_REGISTRY:-${SINGLETRACK_REGISTRY:-ghcr.io/clement83}}/draille-tools:${DRAILLE_TAG:-${SINGLETRACK_TAG:-latest}}
     user: "${APP_UID:-1000}:${APP_GID:-1000}"
     env_file: .env
     environment:

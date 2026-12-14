@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Install test (#1484): distribution compose.yml + init-env.sh on images already built, waits for the
 # healthchecks, calls /api/health and /login, then tears down. BRouter snapping is not tested (BROUTER_TILES=none).
-#   SINGLETRACK_REGISTRY=local SINGLETRACK_TAG=ci ./scripts/install-test.sh
-# Images attendues : $REGISTRY/singletrack, singletrack-brouter, singletrack-tools (tag $TAG).
+#   DRAILLE_REGISTRY=local DRAILLE_TAG=ci ./scripts/install-test.sh
+# Expected images: $REGISTRY/draille, draille-brouter, draille-tools (tag $TAG).
 set -euo pipefail
 src="$(cd "$(dirname "$0")/.." && pwd)"
 # Inside the project (not /tmp): a Docker installed through snap cannot read /tmp.
 work="$(mktemp -d "$src/install-test-tmp.XXXXXX")"
 port="${INSTALL_PORT:-3798}"
 export COMPOSE_PROJECT_NAME="singletrack-install-$$"
-export SINGLETRACK_REGISTRY="${SINGLETRACK_REGISTRY:-ghcr.io/clement83}" SINGLETRACK_TAG="${SINGLETRACK_TAG:-latest}"
+export DRAILLE_REGISTRY="${DRAILLE_REGISTRY:-${SINGLETRACK_REGISTRY:-ghcr.io/clement83}}" DRAILLE_TAG="${DRAILLE_TAG:-${SINGLETRACK_TAG:-latest}}"
 
 cleanup() {
   ( cd "$work" && docker compose ps -a 2>&1 | tail -20; docker compose logs --tail 30 2>&1 | tail -80; docker compose --profile tools down -v ) || true
