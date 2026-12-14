@@ -7,6 +7,11 @@ Each release ticket writes the `## [X.Y.Z] - YYYY-MM-DD` section from the conven
 
 ## [Unreleased]
 
+## [0.17.1] - 2026-12-14
+
+### Fixed
+- Importing a track no longer suggests, as a possible duplicate, a track you are not allowed to see (someone else's private or friends-only track), whose link led nowhere.
+
 ## [0.17.0] - 2026-12-14
 
 ### Added
