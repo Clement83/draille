@@ -920,7 +920,8 @@
     "main": "Main navigation",
     "home": "Draille — map",
     "map": "Map",
-    "outings": "Rides"
+    "outings": "Rides",
+    "stats": "My stats"
   },
   "sheet": {
     "close": "Close",

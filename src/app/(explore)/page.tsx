@@ -16,7 +16,7 @@ export default async function Home() {
       <Suspense>
         <TrackExplorer home={{ lat: config.homeLat, lon: config.homeLon }} signedIn={signedIn} federated={federationEnabled()} />
       </Suspense>
-      <AppNav />
+      <AppNav signedIn={signedIn} />
     </main>
   );
 }

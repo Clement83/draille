@@ -4,24 +4,26 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { CalendarDays, Map as MapIcon } from 'lucide-react';
+import { BarChart3, CalendarDays, Map as MapIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-// Charter: 3 entries max (2 since #1430: the user's tracks are a map filter), within thumb reach. Bottom bar on mobile, side bar on desktop.
+// Charter: 3 entries max, within thumb reach. Bottom bar on mobile, side bar on desktop.
+// "My stats" (`/stats` redirects to `/u/<my id>`) needs an account: hidden for visitors.
 export const NAV_ITEMS = [
-  { href: '/', key: 'map', icon: MapIcon },
-  { href: '/sorties', key: 'outings', icon: CalendarDays },
+  { href: '/', key: 'map', icon: MapIcon, private: false },
+  { href: '/sorties', key: 'outings', icon: CalendarDays, private: false },
+  { href: '/stats', key: 'stats', icon: BarChart3, private: true },
 ] as const;
 
 function isActive(pathname: string, href: string) {
   return href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-type BarProps = { active?: string; className?: string };
+type BarProps = { active?: string; className?: string; signedIn?: boolean };
 
-function Items({ active, vertical }: { active: string; vertical?: boolean }) {
+function Items({ active, vertical, signedIn = true }: { active: string; vertical?: boolean; signedIn?: boolean }) {
   const t = useTranslations('nav');
-  return NAV_ITEMS.map(({ href, key, icon: Icon }) => {
+  return NAV_ITEMS.filter((item) => signedIn || !item.private).map(({ href, key, icon: Icon }) => {
     const on = isActive(active, href);
     return (
       <Link
@@ -49,7 +51,7 @@ function Items({ active, vertical }: { active: string; vertical?: boolean }) {
 }
 
 /** Bottom bar (mobile). `className` allows placing it elsewhere (styleguide). */
-export function BottomNavBar({ active, className }: BarProps) {
+export function BottomNavBar({ active, className, signedIn }: BarProps) {
   const t = useTranslations('nav');
   const pathname = usePathname();
   return (
@@ -57,13 +59,13 @@ export function BottomNavBar({ active, className }: BarProps) {
       aria-label={t('main')}
       className={cn('flex h-nav items-stretch gap-1 border-t border-border glass px-2 shadow-md', className)}
     >
-      <Items active={active ?? pathname} />
+      <Items active={active ?? pathname} signedIn={signedIn} />
     </nav>
   );
 }
 
 /** Thin side bar (desktop). */
-export function SideNavBar({ active, className }: BarProps) {
+export function SideNavBar({ active, className, signedIn }: BarProps) {
   const t = useTranslations('nav');
   const pathname = usePathname();
   return (
@@ -75,17 +77,20 @@ export function SideNavBar({ active, className }: BarProps) {
       <Link href="/" aria-label={t('home')} className="mb-4 rounded-lg transition-opacity duration-150 hover:opacity-90 active:opacity-80">
         <Image src="/icons/icon.svg" alt="" width={40} height={40} unoptimized priority className="size-10 rounded-lg shadow-sm" />
       </Link>
-      <Items active={active ?? pathname} vertical />
+      <Items active={active ?? pathname} vertical signedIn={signedIn} />
     </nav>
   );
 }
 
-/** App navigation: fixed bottom bar on mobile, fixed side bar from 1024 px. */
-export function AppNav() {
+/**
+ * App navigation: fixed bottom bar on mobile, fixed side bar from 1024 px.
+ * `active` overrides the highlighted entry (e.g. `/stats` on my own `/u/<id>` page).
+ */
+export function AppNav({ active, signedIn = true }: { active?: string; signedIn?: boolean } = {}) {
   return (
     <>
-      <BottomNavBar className="fixed inset-x-0 bottom-0 z-30 h-[calc(var(--spacing-nav)+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] lg:hidden" />
-      <SideNavBar className="fixed inset-y-0 left-0 z-30 hidden lg:flex" />
+      <BottomNavBar active={active} signedIn={signedIn} className="fixed inset-x-0 bottom-0 z-30 h-[calc(var(--spacing-nav)+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] lg:hidden" />
+      <SideNavBar active={active} signedIn={signedIn} className="fixed inset-y-0 left-0 z-30 hidden lg:flex" />
     </>
   );
 }

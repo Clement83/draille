@@ -920,7 +920,8 @@
     "main": "Navigation principale",
     "home": "Draille — carte",
     "map": "Carte",
-    "outings": "Sorties"
+    "outings": "Sorties",
+    "stats": "Mes stats"
   },
   "sheet": {
     "close": "Fermer",

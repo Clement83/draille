@@ -53,9 +53,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     <>
       <main className="mx-auto flex w-full max-w-2xl flex-col gap-5 px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] lg:pt-16 pb-[calc(var(--spacing-nav)+2rem+env(safe-area-inset-bottom))] lg:pl-[calc(var(--spacing-rail)+1rem)]">
         <PageHeader title={p.name} />
-        <BackLink href="/profil?onglet=copains" className="flex min-h-touch items-center gap-2 text-body font-semibold text-primary underline-offset-4 hover:underline active:opacity-70">
-          <ArrowLeft aria-hidden className="size-5" /> {t('back')}
-        </BackLink>
+        {/* My own page is "My stats" (side/bottom nav): no back link to the friends list there. */}
+        {!p.isSelf && (
+          <BackLink href="/profil?onglet=copains" className="flex min-h-touch items-center gap-2 text-body font-semibold text-primary underline-offset-4 hover:underline active:opacity-70">
+            <ArrowLeft aria-hidden className="size-5" /> {t('back')}
+          </BackLink>
+        )}
         <div className="flex items-center gap-3">
           <span aria-hidden className="flex size-14 items-center justify-center rounded-full bg-primary text-heading text-primary-foreground">{initialOf(p.name)}</span>
           <p className="text-small text-muted-foreground">
@@ -93,7 +96,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           </>
         )}
       </main>
-      <AppNav />
+      <AppNav active={p.isSelf ? '/stats' : undefined} />
     </>
   );
 }
