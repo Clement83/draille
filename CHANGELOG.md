@@ -7,6 +7,15 @@ Each release ticket writes the `## [X.Y.Z] - YYYY-MM-DD` section from the conven
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-14
+
+### Added
+- "My stats" in the main navigation, below "Rides".
+- A richer "My stats" page: big totals (distance, climbing, time in the saddle, rides, Everest equivalent), this year vs last year, a chart of the last 12 months (km, climbing or rides), records, favourite weekday and time of day, best weekly streak and averages. A friend's profile keeps the plain totals.
+
+### Changed
+- Your own stats page no longer shows the back link to your friends.
+
 ## [0.18.0] - 2026-12-14
 
 ### Changed
