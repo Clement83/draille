@@ -7,6 +7,18 @@ Each release ticket writes the `## [X.Y.Z] - YYYY-MM-DD` section from the conven
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-14
+
+### Added
+- The Friends tab lists your friends first, with pending requests (both ways) and the outing book; an empty state offers adding a friend.
+- Admin link under Options in the user menu.
+
+### Changed
+- Options is now the fourth tab of "My profile"; `/compte` redirects to it.
+
+### Removed
+- "My stats" entry from the avatar menu.
+
 ## [0.19.0] - 2026-12-14
 
 ### Added
