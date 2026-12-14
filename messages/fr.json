@@ -54,6 +54,7 @@
     "label": "Charte"
   },
   "userMenu": {
+    "myStats": "Mes stats",
     "options": "Options",
     "admin": "Administration",
     "appDevices": {
@@ -1198,8 +1199,6 @@
   "myProfile": {
     "title": "Mon profil",
     "editProfile": "Modifier mon profil",
-    "seeStats": "Mes sorties et statistiques",
-    "options": "Options",
     "tabs": { "label": "Sections du profil", "profil": "Profil", "copains": "Copains", "apps": "Apps" }
   },
   "pages": {
@@ -1442,8 +1441,6 @@
     "sharedTitle": "Faites avec toi",
     "listTitle": "Les sorties",
     "withYou": "avec toi",
-    "edit": "Modifier",
-    "close": "Fermer",
     "seeProfile": "Voir le profil"
   },
   "outingVisibility": {

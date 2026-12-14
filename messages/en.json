@@ -54,6 +54,7 @@
     "label": "Style"
   },
   "userMenu": {
+    "myStats": "My stats",
     "options": "Options",
     "admin": "Administration",
     "appDevices": {
@@ -1198,8 +1199,6 @@
   "myProfile": {
     "title": "My profile",
     "editProfile": "Edit my profile",
-    "seeStats": "My rides and stats",
-    "options": "Options",
     "tabs": { "label": "Profile sections", "profil": "Profile", "copains": "Friends", "apps": "Apps" }
   },
   "pages": {
@@ -1442,8 +1441,6 @@
     "sharedTitle": "Done with you",
     "listTitle": "Rides",
     "withYou": "with you",
-    "edit": "Edit",
-    "close": "Close",
     "seeProfile": "View profile"
   },
   "outingVisibility": {

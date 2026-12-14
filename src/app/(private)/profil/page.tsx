@@ -1,6 +1,4 @@
-import Link from 'next/link';
 import type { Metadata } from 'next';
-import { Settings, UserRound } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { getDb } from '@/db';
 import { AppNav } from '@/components/app-nav';
@@ -9,7 +7,6 @@ import { ProfileTabs } from '@/components/profile-tabs';
 import { ProfileEditor } from '@/components/profile-editor';
 import { AppDevices } from '@/components/app-devices';
 import { FriendsScreen } from '@/components/friends/friends-screen';
-import { Button } from '@/components/ui/button';
 import { requireUser } from '@/lib/current-user';
 import { listFriends } from '@/lib/friends';
 import { getProfile } from '@/lib/user-profile';
@@ -44,14 +41,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
     body = (
       <div className="flex flex-col gap-4">
         {p && <ProfileEditor name={p.name} visibility={p.visibility} fed={fed} />}
-        <div className="flex flex-col gap-1">
-          <Button asChild variant="ghost" className="w-full justify-start">
-            <Link href={`/u/${user.id}`}><UserRound aria-hidden /> {t('seeStats')}</Link>
-          </Button>
-          <Button asChild variant="ghost" className="w-full justify-start">
-            <Link href="/compte"><Settings aria-hidden /> {t('options')}</Link>
-          </Button>
-        </div>
       </div>
     );
   }

@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { LogOut, Settings, Smartphone, UserRound, X } from 'lucide-react';
+import { BarChart3, LogOut, Settings, Smartphone, UserRound, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { DESKTOP, useMediaQuery } from '@/lib/use-media-query';
 import { authClient } from '@/lib/auth-client';
@@ -31,7 +31,7 @@ function Avatar({ name, className }: { name: string; className?: string }) {
 }
 
 /** Menu content (#1992): the essentials only; settings live on /compte. Shared by the mobile drawer and the desktop panel. */
-function MenuBody({ onDone, version }: { onDone: () => void; version: string }) {
+function MenuBody({ onDone, version, userId }: { onDone: () => void; version: string; userId: string }) {
   const t = useTranslations('userMenu');
   const tProfile = useTranslations('userProfile');
   const router = useRouter();
@@ -42,6 +42,12 @@ function MenuBody({ onDone, version }: { onDone: () => void; version: string }) 
           <Link href="/profil" onClick={onDone}>
             <UserRound aria-hidden />
             {tProfile('myProfile')}
+          </Link>
+        </Button>
+        <Button asChild variant="ghost" className="w-full justify-start">
+          <Link href={`/u/${userId}`} onClick={onDone}>
+            <BarChart3 aria-hidden />
+            {t('myStats')}
           </Link>
         </Button>
         <Button asChild variant="ghost" className="w-full justify-start">
@@ -161,7 +167,7 @@ export function UserMenu({ user, className, version }: { user: User; className?:
                 <X />
               </Button>
             </div>
-            <MenuBody version={version} onDone={() => setOpen(false)} />
+            <MenuBody userId={user.id} version={version} onDone={() => setOpen(false)} />
           </div>
         )}
       </>
@@ -170,7 +176,7 @@ export function UserMenu({ user, className, version }: { user: User; className?:
   return (
     <>
       <ActionSheet open={open} onOpenChange={setOpen} title={t('title')} trigger={trigger} header={<Identity user={user} />}>
-        <MenuBody version={version} onDone={() => setOpen(false)} />
+        <MenuBody userId={user.id} version={version} onDone={() => setOpen(false)} />
       </ActionSheet>
     </>
   );
