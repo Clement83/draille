@@ -12,6 +12,8 @@ import { requireUser } from '@/lib/current-user';
 import { formatElevation, formatKm } from '@/lib/format';
 import { getProfile, type ProfileRide } from '@/lib/user-profile';
 import { initialOf } from '@/lib/outings/participants-summary';
+import { MyStatsView } from '@/components/stats/my-stats-view';
+import { buildMyStats, loadMyStatOutings } from '@/lib/stats/my-stats';
 
 export const dynamic = 'force-dynamic';
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,7 +27,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const p = getProfile(getDb().db, me.id, id);
   if (!p) notFound();
   const t = await getTranslations('userProfile');
-  const tm = await getTranslations('myProfile');
+  // My own page is "My stats": the detailed stats are never shown on someone else's profile.
+  const mine = p.isSelf ? buildMyStats(loadMyStatOutings(getDb().db, me.id)) : null;
   const locale = (await getLocale()) as 'fr' | 'en';
   const day = (d: Date) => d.toLocaleDateString(locale === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Paris' });
 
@@ -52,37 +55,38 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <>
       <main className="mx-auto flex w-full max-w-2xl flex-col gap-5 px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] lg:pt-16 pb-[calc(var(--spacing-nav)+2rem+env(safe-area-inset-bottom))] lg:pl-[calc(var(--spacing-rail)+1rem)]">
-        <PageHeader title={p.name} />
+        <PageHeader title={p.isSelf ? (await getTranslations('myStats'))('title') : p.name} />
         {/* My own page is "My stats" (side/bottom nav): no back link to the friends list there. */}
         {!p.isSelf && (
           <BackLink href="/profil?onglet=copains" className="flex min-h-touch items-center gap-2 text-body font-semibold text-primary underline-offset-4 hover:underline active:opacity-70">
             <ArrowLeft aria-hidden className="size-5" /> {t('back')}
           </BackLink>
         )}
-        <div className="flex items-center gap-3">
+        {!p.isSelf && <div className="flex items-center gap-3">
           <span aria-hidden className="flex size-14 items-center justify-center rounded-full bg-primary text-heading text-primary-foreground">{initialOf(p.name)}</span>
           <p className="text-small text-muted-foreground">
-            {p.isSelf ? t('yours', { visibility: t(p.visibility) }) : p.isFriend ? t('friend') : t('publicProfile')}
+            {p.isFriend ? t('friend') : t('publicProfile')}
           </p>
-        </div>
-        {p.isSelf && <Link href="/profil" className="flex min-h-touch items-center text-body font-semibold text-primary underline-offset-4 hover:underline active:opacity-70">{tm('editProfile')}</Link>}
+        </div>}
         {p.totals.outings === 0 ? (
           <EmptyState icon={Bike} title={t('emptyTitle')}>{t('emptyBody')}</EmptyState>
         ) : (
           <>
-            <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {[
-                [t('outings', { n: p.totals.outings }), t('statOutings')],
-                [formatKm(p.totals.distanceM / 1000, locale), t('statKm')],
-                [formatElevation(p.totals.gainM, locale), t('statGain')],
-                [p.totals.lastAt ? day(p.totals.lastAt) : '–', t('statLast')],
-              ].map(([v, l]) => (
-                <div key={l} className="flex flex-col gap-1 rounded-2xl border border-border bg-card p-3 shadow-sm">
-                  <dt className="text-small text-muted-foreground">{l}</dt>
-                  <dd className="text-heading tabular-nums">{v}</dd>
-                </div>
-              ))}
-            </dl>
+            {mine ? <MyStatsView stats={mine} /> : (
+              <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {[
+                  [t('outings', { n: p.totals.outings }), t('statOutings')],
+                  [formatKm(p.totals.distanceM / 1000, locale), t('statKm')],
+                  [formatElevation(p.totals.gainM, locale), t('statGain')],
+                  [p.totals.lastAt ? day(p.totals.lastAt) : '–', t('statLast')],
+                ].map(([v, l]) => (
+                  <div key={l} className="flex flex-col gap-1 rounded-2xl border border-border bg-card p-3 shadow-sm">
+                    <dt className="text-small text-muted-foreground">{l}</dt>
+                    <dd className="text-heading tabular-nums">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
             {p.shared.length > 0 && (
               <section aria-label={t('sharedTitle')} className="flex flex-col gap-3">
                 <h2 className="text-heading">{t('sharedTitle')}</h2>
