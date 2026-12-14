@@ -5,7 +5,8 @@ export default defineConfig({
   resolve: { alias: { '@': path.resolve(__dirname, 'src') } },
   test: {
     environment: 'node',
-    env: { INVITE_LINK_KEY: Buffer.alloc(32, 7).toString('base64') },
+    // RESEND_API_KEY empty: no test may send a real email, even when run in a container that loads the production .env.
+    env: { INVITE_LINK_KEY: Buffer.alloc(32, 7).toString('base64'), RESEND_API_KEY: '' },
     include: ['tests/**/*.test.ts'],
     coverage: {
       provider: 'v8',

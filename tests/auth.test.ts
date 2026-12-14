@@ -138,6 +138,8 @@ describe('mail de connexion', () => {
     expect(JSON.parse(String(init.body))).toMatchObject({ to: ['a@b.fr'], attachments: [{ filename: 'q.png', content: 'AA==', content_id: 'qr' }] });
     fetchMock.mockResolvedValueOnce(new Response('nope', { status: 403 }));
     await expect(sendMail(msg)).rejects.toThrow(/403/);
+    delete process.env.RESEND_API_KEY; // the fake key must not reach the next tests
+    vi.unstubAllGlobals();
   });
 });
 
