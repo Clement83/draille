@@ -94,8 +94,14 @@ export function FriendsScreen({ friends, incoming, outgoing, book = [], bookArch
 
   const bookOnly = dedupeBook(book, friends);
   const bookFriends = friends.map(({ userId, name, remote }) => ({ userId, remoteActorId: remote?.actorId ?? null, name, domain: remote?.domain ?? null }));
-  const allEmpty = incoming.length === 0 && friends.length === 0 && outgoing.length === 0 && bookOnly.length === 0 && bookArchived.length === 0;
+  const addFriendAction = (
+    <Button asChild size="lg">
+      <a href="#invite-friend"><UserPlus aria-hidden /> {t('addFriendButton')}</a>
+    </Button>
+  );
 
+  // Order (#2393): requests to answer, then my friends (the list the tab is for), then my pending
+  // requests, then the rest (outing book, add-a-friend form, federated address).
   return (
     <div className="flex flex-col gap-6">
       {section(t('incoming'), incoming, (e) => (
@@ -107,13 +113,11 @@ export function FriendsScreen({ friends, incoming, outgoing, book = [], bookArch
           <Button className="flex-1" disabled={busy} onClick={() => call(`/api/friends/${e.id}`, 'PATCH', { action: 'accept' })}><Check aria-hidden /> {t('accept')}</Button>
         </>
       ))}
-      {section(t('mine'), friends, (e) => remove(e, t('remove')), true)}
+      {friends.length > 0
+        ? section(t('mine'), friends, (e) => remove(e, t('remove')), true)
+        : <EmptyState icon={Users} title={t('emptyTitle')} action={addFriendAction} />}
       {section(t('outgoing'), outgoing, (e) => remove(e, t('cancel')), false, true)}
-      {allEmpty ? (
-        <EmptyState icon={Users} title={t('emptyTitle')} action={<Button asChild size="lg"><a href="#invite-friend"><UserPlus aria-hidden /> {t('addFriendButton')}</a></Button>} />
-      ) : (
-        <ContactBook embedded contacts={bookOnly} archived={bookArchived} friends={bookFriends} />
-      )}
+      <ContactBook embedded contacts={bookOnly} archived={bookArchived} friends={bookFriends} />
       <div id="invite-friend" className="flex scroll-mt-4 flex-col gap-6">
         <form
           className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm"
