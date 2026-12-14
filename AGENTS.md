@@ -202,7 +202,7 @@ Wait up to 2 min for the healthchecks, then:
 ```bash
 docker compose ps                                          # app, brouter, offline-worker: healthy
 curl -s http://localhost:3700/api/health                   # {"status":"ok","version":"X.Y.Z"}
-curl -s https://singletrack.quintard.me/api/health         # same, through nginx
+curl -s https://draille.quintard.me/api/health             # same, through nginx
 docker compose logs --tail 50 app                          # no migration or start-up error
 curl -s https://fed1.singletrack.quintard.me/api/health; curl -s https://fed2.singletrack.quintard.me/api/health   # X.Y.Z, after the fed-test step
 ```
@@ -224,4 +224,4 @@ Migrations only move forward. If the release added one (`git diff vOLD..vX.Y.Z -
 
 - Version published (`git describe --tags`), commit (`git log -1 --oneline`), CI runs (Images, Release) green, backup file used.
 - Result of each check of step 4, including fed1/fed2.
-- For Clément to check: https://singletrack.quintard.me in a browser (sign-in, map, an outing), the GitHub Release notes, and that the Android apps (sillage) still connect to the new server version.
+- For Clément to check: https://draille.quintard.me in a browser (sign-in, map, an outing), the GitHub Release notes, and that the Android apps (sillage) still connect to the new server version.
