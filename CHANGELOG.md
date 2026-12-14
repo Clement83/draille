@@ -7,6 +7,22 @@ Each release ticket writes the `## [X.Y.Z] - YYYY-MM-DD` section from the conven
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-14
+
+### Added
+- **Draille**: Singletrack is now called Draille, in the interface, emails, the installable app and the documentation. Servers federate under the new name and still understand servers that announce the old one.
+- **My profile page** with three tabs, Profile, Friends and Apps: your friends, your share QR code and the pairing of the companion app are one tap away from your avatar.
+- Each QR code says in one sentence what it is for.
+- **Drop a GPX, KML or KMZ file on the map** to import it: the import page opens with the track already analysed.
+
+### Changed
+- Back arrows return to the page you came from; pages of the navigation bar no longer have one.
+- Docker images are published as `ghcr.io/clement83/draille`, `draille-brouter` and `draille-tools`; set `DRAILLE_TAG` in `.env` (the old `SINGLETRACK_TAG` is still read).
+
+### Fixed
+- The track editor no longer waits forever for a route when the IGN elevation service does not answer: it keeps BRouter's elevations.
+- Account merge: friends repointed by the move are exported, and co-organised outings reach the main account and accept its updates.
+
 ## [0.16.0] - 2026-12-03
 
 ### Added
