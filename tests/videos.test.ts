@@ -238,7 +238,8 @@ describe('rights, gallery and recap (#1693)', () => {
     const { db, o, guest } = await setup();
     const { saveRide } = await import('@/lib/outings');
     const xml = `<?xml version="1.0"?><gpx version="1.1" creator="t" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>${pts.map((p) => `<trkpt lat="${p[1]}" lon="${p[0]}"><ele>${p[2]}</ele></trkpt>`).join('')}</trkseg></trk></gpx>`;
-    expect((await saveRide(db, o, guest, xml, after, { elevation: false } as never)).ok).toBe(true);
+    // IGN unreachable on purpose: no network call (a slow IGN made this test time out in CI); the GPS elevations are kept.
+    expect((await saveRide(db, o, guest, xml, after, { fetchFn: () => Promise.reject(new Error('offline')) })).ok).toBe(true);
     db.insert(outingVideo).values([
       { outingId: o.id, invitationId: 'i1', status: 'ready', width: 1280, height: 720, durationMs: 4000, lat: 43.2153, lon: 6.07 },
       { outingId: o.id, invitationId: 'i1', status: 'pending', width: 1280, height: 720, durationMs: 4000 },
